@@ -33,6 +33,9 @@ pip install -r pipeline/requirements.txt
 python -c "import vidyut; vidyut.download_data('vidyut-data')"
 python pipeline/build_gita.py     # data/build/*.json
 python pipeline/build_text.py     # data/build/<slug>*.json for each text in TEXTS (Meghadūta, Mahābhārata)
+# Mahābhārata: build_text.py also reads the critical edition's e-text (BORI, not in git) from
+# the folder in MBH_CE_DIR, else data/ce/, else ~/OneDrive/Documents/Sanskrit/Text; one file per
+# parvan, named MBh02.txt or starting with its number ("2 Sabhaparvan Smith.txt").
 python pipeline/build_web.py      # web/data/<slug>/: index, one file per chapter, search files
 python pipeline/build_sandhi.py   # web/data/<slug>/<chapter>-sandhi.json
 python pipeline/audit_gita.py     # agreement report

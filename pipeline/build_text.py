@@ -156,11 +156,27 @@ def chapter_ids(cfg, files):
 
 # The DCS's Mahābhārata files also carry passages of the vulgate, numbered with the
 # critical-edition verse they follow. Where the critical edition's own e-text is at
-# hand (data/ce/MBh01.txt ..., BORI, Unicode Roman, one line per two pādas, e.g.
-# "01001002a samāsīnān ..."), keep only corpus lines that are in it, number them as
-# it does, and show any edition line the corpus lacks without word analysis.
-CE_DIR = os.path.join(ROOT, "data/ce")
+# hand (BORI, Unicode Roman, one line per two pādas, e.g. "01001002a samāsīnān ..."),
+# keep only corpus lines that are in it, number them as it does, and show any edition
+# line the corpus lacks without word analysis.
+# The files are read where they are, never copied into the repository: the folder in
+# MBH_CE_DIR, else data/ce, else Documents/Sanskrit/Text in OneDrive. A parvan's file
+# may be named "MBh02.txt" or start with its number, as in "2 Sabhaparvan Smith.txt".
+CE_DIRS = [d for d in (os.environ.get("MBH_CE_DIR"), os.path.join(ROOT, "data/ce"),
+                       os.path.expanduser("~/OneDrive/Documents/Sanskrit/Text")) if d]
 _ce_cache = {}
+
+
+def ce_file(p: int):
+    """The critical-edition file for parvan p, or None."""
+    import re
+    for d in CE_DIRS:
+        if not os.path.isdir(d):
+            continue
+        for f in sorted(os.listdir(d)):
+            if f.lower() == f"mbh{p:02d}.txt" or (f.lower().endswith(".txt") and re.match(rf"0*{p}(?!\d)[ _.-]", f)):
+                return os.path.join(d, f)
+    return None
 
 
 def _norm(s: str) -> str:
@@ -177,12 +193,13 @@ def critical_edition(cfg, ch_id):
         return None
     p, a = (int(x) for x in ch_id.split("."))
     if p not in _ce_cache:
-        path = os.path.join(CE_DIR, f"MBh{p:02d}.txt")
-        if not os.path.exists(path):
+        path = ce_file(p)
+        if not path:
             _ce_cache[p] = None
         else:
+            print(f"  critical edition, parvan {p}: {path}")
             by = defaultdict(list)
-            for line in open(path, encoding="utf-8"):
+            for line in open(path, encoding="utf-8-sig"):
                 m = re.match(r"(\d\d)(\d\d\d)(\d\d\d)(.) ?(.*)", line.rstrip("\n"))
                 if m and not line.startswith("%"):
                     by[int(m[2])].append((int(m[3]), m[4], m[5].strip().replace("ṁ", "ṃ").replace("’", "'")))
