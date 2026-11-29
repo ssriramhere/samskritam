@@ -118,7 +118,7 @@ main { max-width: 680px; margin: 8px auto 64px; display: flex; flex-direction: c
       <div class="iast" id="iast"></div>
       <div class="meta" id="meter"></div>
       <p class="tr" id="tr"></p>
-      <div class="meta">AI translation (Claude Opus). <a id="full">Read it word by word →</a></div>
+      <div class="meta"><span id="trby">AI translation (Claude Opus).</span> <a id="full">Read it word by word →</a></div>
     </section>
     <section class="word" id="word" hidden aria-label="Word of the day">
       <div class="eyebrow" style="color:var(--indigo)">Word of the day</div>
@@ -142,8 +142,9 @@ main { max-width: 680px; margin: 8px auto 64px; display: flex; flex-direction: c
   const q = parseInt(new URLSearchParams(location.search).get('d'), 10);
   const n = Math.min(Math.max(1, isNaN(q) ? today : q), total, Math.max(1, today));
   const [ch, vid] = order[n - 1];
-  const [vs, trs] = await Promise.all([fetch(`/data/${cfg.text}/${ch}.json`).then(r => r.json()),
-    fetch(`/data/${cfg.text}/${ch}-translations.json`).then(r => r.ok ? r.json() : {t: {}})]);
+  const [vs, trs, rev] = await Promise.all([fetch(`/data/${cfg.text}/${ch}.json`).then(r => r.json()),
+    fetch(`/data/${cfg.text}/${ch}-translations.json`).then(r => r.ok ? r.json() : {t: {}}),
+    fetch('/data/reviewed.json').then(r => r.ok ? r.json() : {}).catch(() => ({}))]);
   const v = vs.verses.find(x => x.id === vid) || vs.verses[n - 1 - order.findIndex(o => o[0] === ch)];
   const d = (cfg.days || {})[v.id] || {};
   const link = `https://samskritam.ai/#${cfg.text}-${v.id}`;
@@ -155,7 +156,11 @@ main { max-width: 680px; margin: 8px auto 64px; display: flex; flex-direction: c
   $('dev').innerHTML = v.dev.map(l => l.replace(/[&<>]/g, '')).join('<br>');
   $('iast').innerHTML = v.iast.map(l => l.replace(/[&<>]/g, '')).join('<br>');
   const m = v.m || v.meter; $('meter').textContent = m && m[0] ? `Meter: ${m[0]}` : '';
-  $('tr').textContent = (trs.t || {})[v.id] || '';
+  // A reviewed translation, where there is one, replaces the AI's.
+  const reviewed = (rev[cfg.text] || {})[v.id];
+  const trText = reviewed ? reviewed.t : (trs.t || {})[v.id] || '';
+  $('tr').textContent = trText;
+  if (reviewed) $('trby').textContent = `Translation: ${reviewed.by}.`;
   $('full').href = `/#${cfg.text}-${v.id}`;
   if (d.word) { $('wdev').textContent = d.word.dev; $('wiast').textContent = d.word.iast; $('wen').textContent = `“${d.word.en}”`;
     $('wnote').textContent = d.word.note || ''; $('word').hidden = false; }
@@ -166,7 +171,7 @@ main { max-width: 680px; margin: 8px auto 64px; display: flex; flex-direction: c
   // places of the last standard ones, which are listed most important first.
   const dayTags = (d.tags || []).slice(0, 2);
   const tags = [...(cfg.tags || []).slice(0, Math.max(0, 5 - dayTags.length)), ...dayTags].join(' ');
-  const caption = [`${cfg.heading || 'Sanskrit Verses for Today'} · ${cfg.title} ${v.id}`, ...(d.hook ? [d.hook] : []), '', v.iast.join('\n'), '', (trs.t || {})[v.id] || '', '',
+  const caption = [`${cfg.heading || 'Sanskrit Verses for Today'} · ${cfg.title} ${v.id}`, ...(d.hook ? [d.hook] : []), '', v.iast.join('\n'), '', trText, '',
     `Day ${n} of ${total} · ${cfg.series}`, `Today's reel: ${pageLink}`, `Word by word: ${link}`, '', tags].join('\n');
   const say = t => { $('msg').textContent = t; setTimeout(() => $('msg').textContent = '', 3000); };
   $('copy').onclick = async () => { try { await navigator.clipboard.writeText(caption); say('Caption copied'); } catch (e) { say('Copy did not work in this browser'); } };

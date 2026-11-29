@@ -112,6 +112,11 @@ def main():
     ch = vid.rsplit(".", 1)[0]
     v = next(x for x in json.load(open(os.path.join(WEB, f"data/{slug}/{ch}.json"), encoding="utf-8"))["verses"] if x["id"] == vid)
     tr = json.load(open(os.path.join(WEB, f"data/{slug}/{ch}-translations.json"), encoding="utf-8"))["t"][vid]
+    tcredit = "AI translation · samskritam.ai"
+    rv = os.path.join(HERE, "..", "reviewed", slug, f"{vid}.json")  # a reviewed translation replaces the AI one
+    if os.path.exists(rv):
+        r = json.load(open(rv, encoding="utf-8"))
+        tr, tcredit = r["t"], f"Translation: {r['by']}" if r.get("by") else "Reviewed translation · samskritam.ai"
     t1, t2 = split_translation(tr)
 
     padas = padas_of(v)
@@ -149,7 +154,7 @@ def main():
     n = order.index(vid) + 1
     data = {"day": n, "total": len(order), "ref": f"{cfg['title']} {vid}", "byline": f"Kālidāsa, {cfg['title']} {vid}",
             "hook": day["hook"], "meter": (v.get("m") or ["", None])[0] or "", "padas": padas,
-            "t1": {"text": t1, "at": at1, "dur": dur["t1"]}, "t2": {"text": t2, "at": at2, "dur": dur.get("t2", 0)},
+            "tcredit": tcredit, "t1": {"text": t1, "at": at1, "dur": dur["t1"]}, "t2": {"text": t2, "at": at2, "dur": dur.get("t2", 0)},
             "word": w, "endlink": f"samskritam.ai/#{slug}-{vid}",
             "scenes": {"s1": s1, "s2": s2, "s3": s3, "s4": s4, "s5": s5}, "total_s": total}
     with open(os.path.join(HERE, "data.js"), "w", encoding="utf-8") as f:
