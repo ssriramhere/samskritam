@@ -162,8 +162,12 @@ main { max-width: 680px; margin: 8px auto 64px; display: flex; flex-direction: c
   if (d.reel) { $('reel').poster = d.reel.replace(/\.mp4$/, '.jpg'); $('reel').src = d.reel; $('reel').hidden = false; $('download').href = d.reel; $('download').hidden = false;
     $('download').setAttribute('download', `${cfg.text}-${v.id}.mp4`); $('sharelabel').textContent = 'Share the reel'; }
   else $('copy').style.gridColumn = '1 / -1';
+  // Instagram reads only the first five hashtags: a day's own tags (up to two) take the
+  // places of the last standard ones, which are listed most important first.
+  const dayTags = (d.tags || []).slice(0, 2);
+  const tags = [...(cfg.tags || []).slice(0, Math.max(0, 5 - dayTags.length)), ...dayTags].join(' ');
   const caption = [`${cfg.heading || 'Sanskrit Verses for Today'} · ${cfg.title} ${v.id}`, ...(d.hook ? [d.hook] : []), '', v.iast.join('\n'), '', (trs.t || {})[v.id] || '', '',
-    `Day ${n} of ${total} · ${cfg.series}`, `Today's reel: ${pageLink}`, `Word by word: ${link}`, '', [...(cfg.tags || []), ...(d.tags || [])].join(' ')].join('\n');
+    `Day ${n} of ${total} · ${cfg.series}`, `Today's reel: ${pageLink}`, `Word by word: ${link}`, '', tags].join('\n');
   const say = t => { $('msg').textContent = t; setTimeout(() => $('msg').textContent = '', 3000); };
   $('copy').onclick = async () => { try { await navigator.clipboard.writeText(caption); say('Caption copied'); } catch (e) { say('Copy did not work in this browser'); } };
   // Fetch the reel ahead of time: phones only allow the share sheet straight after a tap,
@@ -176,7 +180,6 @@ main { max-width: 680px; margin: 8px auto 64px; display: flex; flex-direction: c
     }).catch(() => {});
   }
   const heading = cfg.heading || 'Sanskrit Verses for Today';
-  const tags = [...(cfg.tags || []), ...(d.tags || [])].join(' ');
   const shareText = `${heading} · ${cfg.title} ${v.id} (Day ${n} of ${total})\n${d.hook ? d.hook + '\n' : ''}${pageLink}\n\n${tags}`;
   $('share').onclick = async () => {
     const data = {title: heading, text: shareText};

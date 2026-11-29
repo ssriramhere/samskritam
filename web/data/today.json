@@ -1,5 +1,5 @@
 {
-  "about": "Verse of the day. Day 1 is 'start' (viewer's local date); day N shows the Nth verse of 'text' in order. 'days' holds the hook, word of the day and reel for a verse id; anything missing is simply not shown. 'tags' are hashtags for every day's share and caption; a day may add its own 'tags'.",
+  "about": "Verse of the day. Day 1 is 'start' (viewer's local date); day N shows the Nth verse of 'text' in order. 'days' holds the hook, word of the day and reel for a verse id; anything missing is simply not shown. 'tags' are hashtags for every day's share and caption, most important first; a day may add up to two of its own 'tags', which replace the last standard ones so there are never more than five (Instagram ignores the rest).",
   "text": "meghaduta",
   "title": "Meghadūta",
   "series": "The cloud's journey",
@@ -226,6 +226,51 @@
         "#Rainbow"
       ],
       "reel": "/reels/meghaduta-1.15.mp4"
+    },
+    "1.16": {
+      "hook": "Village women watch the sky with love: their whole harvest depends on this cloud.",
+      "word": {
+        "dev": "कृषिफल",
+        "iast": "kṛṣiphala",
+        "say": "Krishi phala",
+        "en": "the fruit of farming",
+        "note": "kṛṣi, ploughing, and phala, fruit: the harvest that hangs on the rain."
+      },
+      "tags": [
+        "#Monsoon",
+        "#Farming"
+      ],
+      "reel": "/reels/meghaduta-1.16.mp4"
+    },
+    "1.17": {
+      "hook": "A mountain repays a kindness: the cloud once put out its forest fire, so now it carries the tired traveller on its head.",
+      "word": {
+        "dev": "आम्रकूट",
+        "iast": "āmrakūṭa",
+        "say": "Aamra koota",
+        "en": "mango peak",
+        "note": "āmra, mango, and kūṭa, peak: a hill of the Vindhyas, often identified with Amarkantak."
+      },
+      "tags": [
+        "#Gratitude",
+        "#Amarkantak"
+      ],
+      "reel": "/reels/meghaduta-1.17.mp4"
+    },
+    "1.18": {
+      "hook": "Golden mango slopes, a dark cloud on the summit: from the sky, the mountain looks like the Earth's breast.",
+      "word": {
+        "dev": "वेणी",
+        "iast": "veṇī",
+        "say": "Venee",
+        "en": "a braid of hair",
+        "note": "snigdha-veṇī-savarṇa, the colour of a glossy braid: Kālidāsa's word for the dark cloud."
+      },
+      "tags": [
+        "#Mangoes",
+        "#Monsoon"
+      ],
+      "reel": "/reels/meghaduta-1.18.mp4"
     }
   },
   "heading": "Sanskrit Verses for Today",
