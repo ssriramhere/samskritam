@@ -24,12 +24,21 @@ def main():
     repo = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "data/dcs-repo")
     src = os.path.join(repo, SUB)
     if not os.path.isdir(src):
-        if os.path.exists(repo) and os.listdir(repo):
-            sys.exit(f"{src} not found")
-        print("cloning the DCS (Mahābhārata files only) ...")
-        subprocess.run(["git", "clone", "--filter=blob:none", "--no-checkout", "--depth", "1", REPO, repo], check=True)
-        subprocess.run(["git", "-C", repo, "sparse-checkout", "set", "--no-cone", SUB + "/*.conllu"], check=True)
-        subprocess.run(["git", "-C", repo, "checkout"], check=True)
+        if os.path.isdir(os.path.join(repo, ".git")):
+            # An earlier sparse clone made for another text: add the Mahābhārata files to it.
+            print("adding the Mahābhārata files to the existing DCS clone ...")
+            if subprocess.run(["git", "-C", repo, "sparse-checkout", "add", SUB + "/*.conllu"]).returncode:
+                subprocess.run(["git", "-C", repo, "sparse-checkout", "set", "--no-cone", SUB + "/*.conllu"], check=True)
+            subprocess.run(["git", "-C", repo, "checkout"], check=True)
+        elif os.path.exists(repo) and os.listdir(repo):
+            sys.exit(f"{src} not found, and {repo} is not a git clone: remove it and run this again")
+        else:
+            print("cloning the DCS (Mahābhārata files only) ...")
+            subprocess.run(["git", "clone", "--filter=blob:none", "--no-checkout", "--depth", "1", REPO, repo], check=True)
+            subprocess.run(["git", "-C", repo, "sparse-checkout", "set", "--no-cone", SUB + "/*.conllu"], check=True)
+            subprocess.run(["git", "-C", repo, "checkout"], check=True)
+        if not os.path.isdir(src):
+            sys.exit(f"{src} still not found")
     dst = os.path.join(ROOT, "data/sources/dcs-mahabharata")
     os.makedirs(dst, exist_ok=True)
     n, skipped = 0, []

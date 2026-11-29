@@ -22,3 +22,4 @@ contacts.csv
 # Local copies of the private recordings (scripts/pull_recordings.mjs)
 recordings/
 node_modules/
+.venv/
