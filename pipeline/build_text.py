@@ -173,9 +173,10 @@ def ce_file(p: int):
     for d in CE_DIRS:
         if not os.path.isdir(d):
             continue
-        for f in sorted(os.listdir(d)):
-            if f.lower() == f"mbh{p:02d}.txt" or (f.lower().endswith(".txt") and re.match(rf"0*{p}(?!\d)[ _.-]", f)):
-                return os.path.join(d, f)
+        found = [f for f in os.listdir(d)
+                 if f.lower() == f"mbh{p:02d}.txt" or (f.lower().endswith(".txt") and re.match(rf"0*{p}(?!\d)[ _.-]", f))]
+        if found:  # a plain e-text before an annotated copy of it
+            return os.path.join(d, sorted(found, key=lambda f: ("annot" in f.lower(), f))[0])
     return None
 
 
@@ -199,10 +200,14 @@ def critical_edition(cfg, ch_id):
         else:
             print(f"  critical edition, parvan {p}: {path}")
             by = defaultdict(list)
-            for line in open(path, encoding="utf-8-sig"):
+            # Notes added by hand can carry Windows (cp1252) characters; only verse lines matter here.
+            for line in open(path, encoding="utf-8-sig", errors="replace"):
                 m = re.match(r"(\d\d)(\d\d\d)(\d\d\d)(.) ?(.*)", line.rstrip("\n"))
                 if m and not line.startswith("%"):
                     by[int(m[2])].append((int(m[3]), m[4], m[5].strip().replace("ṁ", "ṃ").replace("’", "'")))
+            bad = sum("\ufffd" in t for lines in by.values() for _, _, t in lines)
+            if bad:
+                print(f"  warning: {bad} verse lines in {os.path.basename(path)} have characters that are not UTF-8")
             _ce_cache[p] = by
     return None if _ce_cache[p] is None else _ce_cache[p].get(a, [])
 
