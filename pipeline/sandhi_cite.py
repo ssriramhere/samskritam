@@ -25,6 +25,9 @@ import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, wait
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import llm  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 SLP_IAST = {"A": "ā", "I": "ī", "U": "ū", "f": "ṛ", "F": "ṝ", "x": "ḷ", "X": "ḹ", "E": "ai", "O": "au",
@@ -60,7 +63,13 @@ Answer with JSON only:
 {{"why": "...", "steps": [{{"sutra": "8.2.66", "result": "..."}}]}}"""
 
 
+VIA = "openrouter"
+
+
 def ask(model, prompt, provider=None):
+    if VIA == "vertex":
+        text, _ = llm.chat("vertex", model, prompt)
+        return parse(text, {"finish_reason": "?"}, {})
     body = {"model": model, "max_tokens": 4000, "messages": [{"role": "user", "content": prompt}]}
     if provider:
         # OpenRouter routing: try these providers first (e.g. "anthropic").
@@ -76,6 +85,10 @@ def ask(model, prompt, provider=None):
     text = choice["message"].get("content") or ""
     if isinstance(text, list):  # some providers return content parts
         text = "".join(p.get("text", "") for p in text if isinstance(p, dict))
+    return parse(text, choice, resp)
+
+
+def parse(text, choice, resp):
     m = re.search(r"\{.*\}", re.sub(r"```(?:json)?", "", text), re.S)
     if not m:
         raise RuntimeError(f"no JSON (finish_reason={choice.get('finish_reason')}, provider={resp.get('provider')}): {text[:200]!r}")
@@ -97,11 +110,18 @@ def main():
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--fallback-model", default="google/gemini-4-argon",
                     help="model to ask when the main model's content filter refuses a join ('' for none)")
+    ap.add_argument("--via", choices=llm.PROVIDERS, default=os.environ.get("LLM_PROVIDER", "openrouter"),
+                    help="openrouter, or vertex (Google Cloud; uses Gemini 4 Argon unless --model names another google/ model)")
     ap.add_argument("--provider", default=None,
                     help="OpenRouter provider to use only, e.g. anthropic (see the model's page on openrouter.ai)")
     a = ap.parse_args()
-    if not os.environ.get("OPENROUTER_API_KEY"):
-        sys.exit("Set OPENROUTER_API_KEY first.")
+    global VIA
+    VIA = a.via
+    if VIA == "vertex":
+        if a.model.startswith("anthropic/"):
+            a.model = "google/gemini-4-argon"
+        a.fallback_model = None
+    llm.check(VIA, a.model)
     types = json.load(open(os.path.join(ROOT, "data/build/sandhi-types.json"), encoding="utf-8"))
     sutras = json.load(open(os.path.join(ROOT, "web/data/sutras.json"), encoding="utf-8"))
     out_path = os.path.join(ROOT, "web/data/sandhi-rules.json")
