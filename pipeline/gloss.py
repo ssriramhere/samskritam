@@ -26,6 +26,7 @@ from concurrent.futures import ThreadPoolExecutor, wait
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from translate import TITLES  # noqa: E402
+import llm  # noqa: E402
 
 PROMPT = """Give a short English meaning for each word of this verse from {title} ({ref}), as it is used here.
 
@@ -50,18 +51,9 @@ def prompt_for(slug, v):
 EFFORT = "minimal"
 
 
-def ask(model, prompt, n):
-    body = {"model": model, "max_tokens": 4000, "messages": [{"role": "user", "content": prompt}]}
-    if EFFORT:
-        # Glossing needs little thought; Gemini's default thinking was most of the cost.
-        body["reasoning"] = {"effort": EFFORT}
-    req = urllib.request.Request(
-        "https://openrouter.ai/api/v1/chat/completions", data=json.dumps(body).encode(),
-        headers={"Content-Type": "application/json",
-                 "Authorization": f"Bearer {os.environ['OPENROUTER_API_KEY']}",
-                 "HTTP-Referer": "https://samskritam.ai", "X-Title": "Samskritam.ai glosses"})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        text = json.loads(r.read())["choices"][0]["message"]["content"] or ""
+def ask(model, prompt, n, provider="openrouter"):
+    # Glossing needs little thought; Gemini's default thinking was most of the cost.
+    text, _ = llm.chat(provider, model, prompt, title="Samskritam.ai glosses", effort=EFFORT)
     text = re.sub(r"```(?:json)?", "", text)
     m = re.search(r"\{.*\}", text, re.S)
     out = json.loads(m.group())["glosses"] if m else None
@@ -108,6 +100,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("slugs", nargs="+")
     ap.add_argument("--model", default="google/gemini-3.8-flash")
+    ap.add_argument("--provider", choices=llm.PROVIDERS, default=os.environ.get("LLM_PROVIDER", "openrouter"),
+                    help="openrouter (OPENROUTER_API_KEY) or vertex (Google Cloud, billed to your project)")
     ap.add_argument("--rpm", type=float, default=18)
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--limit", type=int, default=None, help="first N verses, for a test")
@@ -117,8 +111,7 @@ def main():
     a = ap.parse_args()
     global EFFORT
     EFFORT = a.reasoning_effort
-    if not os.environ.get("OPENROUTER_API_KEY"):
-        sys.exit("Set OPENROUTER_API_KEY first.")
+    llm.check(a.provider, a.model)
     outcome = []  # so a shell loop can tell a finished run from a stopped one
     for slug in a.slugs:
         tdir = os.path.join(ROOT, "web/data", slug)
@@ -160,7 +153,7 @@ def main():
             for attempt in range(5):
                 pace()
                 try:
-                    g = ask(a.model, p, len(v["w"]))
+                    g = ask(a.model, p, len(v["w"]), a.provider)
                     break
                 except urllib.error.HTTPError as e:
                     if e.code in (408, 429, 500, 502, 503, 504) and attempt < 4:
@@ -173,9 +166,12 @@ def main():
                     errors.append((v["id"], f"HTTP {e.code} {detail}"))
                     if e.code in (401, 402, 403) and not stop:
                         # Key, credits or budget: every later request would fail the same way.
-                        stop.append(f"HTTP {e.code} from OpenRouter: {detail}")
-                        print(f"\nStopping: {stop[0]}\nCheck the key's credit and spending limit at "
-                              "openrouter.ai/settings/keys, then run the same command to continue.")
+                        stop.append(f"HTTP {e.code} from {a.provider}: {detail}")
+                        hint = ("Check the key's credit and spending limit at openrouter.ai/settings/keys"
+                                if a.provider == "openrouter" else
+                                "Check the Google Cloud project's billing, that the Vertex AI API is enabled, "
+                                "and your sign-in (gcloud auth application-default login)")
+                        print(f"\nStopping: {stop[0]}\n{hint}, then run the same command to continue.")
                     return
                 except Exception as e:
                     if attempt < 4:
