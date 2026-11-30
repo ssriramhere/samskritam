@@ -24,3 +24,4 @@ recordings/
 node_modules/
 .venv/
 *.part
+data/compare/
