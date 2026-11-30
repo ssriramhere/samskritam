@@ -185,6 +185,31 @@ def main():
         sys.exit(1)
 
 
+
+_written = {}
+
+
+def write_json(path, obj):
+    """Write path only if its content changed, via a temporary file named for this process.
+    On Windows a file being read (by another run, an editor, antivirus or OneDrive) can refuse
+    the swap for a moment, so try again before giving up."""
+    data = json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
+    if _written.get(path) == data:
+        return
+    tmp = f"{path}.{os.getpid()}.part"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(data)
+    for attempt in range(6):
+        try:
+            os.replace(tmp, path)
+            break
+        except PermissionError:
+            if attempt == 5:
+                raise
+            time.sleep(0.5 * (attempt + 1))
+    _written[path] = data
+
+
 def save(tdir, out):
     """Write one <chapter>-translations.json per chapter that has translations."""
     by_ch = {}
@@ -192,9 +217,7 @@ def save(tdir, out):
         by_ch.setdefault(vid.rsplit(".", 1)[0], {})[vid] = t
     for ch, part in by_ch.items():
         path = os.path.join(tdir, f"{ch}-translations.json")
-        with open(path + ".part", "w", encoding="utf-8") as f:
-            json.dump({"model": out["model"], "t": part}, f, ensure_ascii=False, separators=(",", ":"))
-        os.replace(path + ".part", path)
+        write_json(path, {"model": out["model"], "t": part})
 
 
 if __name__ == "__main__":

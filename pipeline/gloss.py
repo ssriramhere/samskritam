@@ -70,15 +70,38 @@ def ask(model, prompt, n):
     return [str(x).strip()[:60] for x in out]
 
 
+
+_written = {}
+
+
+def write_json(path, obj):
+    """Write path only if its content changed, via a temporary file named for this process.
+    On Windows a file being read (by another run, an editor, antivirus or OneDrive) can refuse
+    the swap for a moment, so try again before giving up."""
+    data = json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
+    if _written.get(path) == data:
+        return
+    tmp = f"{path}.{os.getpid()}.part"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(data)
+    for attempt in range(6):
+        try:
+            os.replace(tmp, path)
+            break
+        except PermissionError:
+            if attempt == 5:
+                raise
+            time.sleep(0.5 * (attempt + 1))
+    _written[path] = data
+
+
 def save(tdir, out):
     by_ch = {}
     for vid, g in out["g"].items():
         by_ch.setdefault(vid.rsplit(".", 1)[0], {})[vid] = g
     for ch, part in by_ch.items():
         path = os.path.join(tdir, f"{ch}-glosses.json")
-        with open(path + ".part", "w", encoding="utf-8") as f:
-            json.dump({"model": out["model"], "g": part}, f, ensure_ascii=False, separators=(",", ":"))
-        os.replace(path + ".part", path)
+        write_json(path, {"model": out["model"], "g": part})
 
 
 def main():
