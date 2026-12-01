@@ -125,13 +125,15 @@ def main():
     types = json.load(open(os.path.join(ROOT, "data/build/sandhi-types.json"), encoding="utf-8"))
     sutras = json.load(open(os.path.join(ROOT, "web/data/sutras.json"), encoding="utf-8"))
     out_path = os.path.join(ROOT, "web/data/sandhi-rules.json")
+    # Keep every citation already made, whichever model made it: a run only adds the
+    # junction types that have none. "model" names the file's main model; a citation
+    # by any other model carries its own "m", so the site credits it correctly.
     out = {"model": a.model, "r": {}}
     if os.path.exists(out_path):
-        old = json.load(open(out_path, encoding="utf-8"))
-        if old.get("model") == a.model:
-            out = old
+        out = json.load(open(out_path, encoding="utf-8"))
+    kept = len(out["r"])
     todo = [k for k in types if k not in out["r"]][:a.limit]
-    print(f"{len(todo)} junction types to cite, {len(out['r'])} done, model {a.model}")
+    print(f"{len(todo)} junction types to cite, {kept} already cited (kept), model {a.model}")
     lock, pace_lock, next_slot, errors = threading.Lock(), threading.Lock(), [time.monotonic()], []
 
     def pace():
@@ -179,8 +181,8 @@ def main():
             prompt += f"\n\nNote: {', '.join(bad)} is not a sūtra number in the Aṣṭādhyāyī. Check the numbering."
         why, steps, bad = got
         rec = {"why": why, "s": [[c, sutras.get(c, ""), r] for c, r in steps]}
-        if model != a.model:
-            rec["m"] = model  # answered by the fallback model
+        if model != out["model"]:
+            rec["m"] = model  # not the file's main model (the fallback, or a later run's model)
         if bad:
             rec["bad"] = bad
         with lock:
@@ -209,6 +211,11 @@ def main():
 
 
 def save(path, out):
+    # Never replace the file with fewer citations than it holds.
+    if os.path.exists(path):
+        on_disk = len(json.load(open(path, encoding="utf-8")).get("r", {}))
+        if len(out["r"]) < on_disk:
+            raise SystemExit(f"Not saving: {len(out['r'])} citations would replace {on_disk} in {path}.")
     with open(path + ".part", "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     os.replace(path + ".part", path)
