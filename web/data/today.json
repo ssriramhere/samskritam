@@ -271,6 +271,51 @@
         "#Monsoon"
       ],
       "reel": "/reels/meghaduta-1.18.mp4"
+    },
+    "1.19": {
+      "hook": "The Revā spreads over the Vindhya's rocky foothills, like painted patterns on an elephant's body.",
+      "word": {
+        "dev": "भक्तिच्छेद",
+        "iast": "bhakticcheda",
+        "say": "Bhakti chheda",
+        "en": "painted patterns",
+        "note": "bhakti, a line, and cheda, a cut: the decorative lines painted on a festival elephant."
+      },
+      "tags": [
+        "#Narmada",
+        "#Elephants"
+      ],
+      "reel": "/reels/meghaduta-1.19.mp4"
+    },
+    "1.20": {
+      "hook": "A kindness done to the great bears fruit at once: the mountain rests the weary cloud, the cloud puts out its fire.",
+      "word": {
+        "dev": "उपकार",
+        "iast": "upakāra",
+        "say": "Upa kaara",
+        "en": "a kindness, a good turn",
+        "note": "upa, towards, and kāra, doing: help done for another."
+      },
+      "tags": [
+        "#Kindness",
+        "#Wisdom"
+      ],
+      "reel": "/reels/meghaduta-1.20.mp4"
+    },
+    "1.21": {
+      "hook": "Why the cloud must drink before it flies on: what is empty is light, and fullness gives weight.",
+      "word": {
+        "dev": "गौरव",
+        "iast": "gaurava",
+        "say": "Gaurava",
+        "en": "weight, dignity",
+        "note": "from guru, heavy: weight, and so dignity and respect. Fullness makes for weight."
+      },
+      "tags": [
+        "#Wisdom",
+        "#Narmada"
+      ],
+      "reel": "/reels/meghaduta-1.21.mp4"
     }
   },
   "heading": "Sanskrit Verses for Today",
