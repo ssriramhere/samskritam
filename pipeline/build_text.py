@@ -37,7 +37,7 @@ TEXTS = {
                     16: "Mausalaparvan", 17: "Mahāprasthānikaparvan", 18: "Svargārohaṇaparvan"},
         "speakers": True,
         "prose": False,
-        "publish": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13"],
+        "publish": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18"],
         "critical_edition": True,
         "note": "The critical edition, added one parvan at a time. So far: {parts}. "
                 "Numbering follows the critical edition, as annotated in the Digital Corpus of Sanskrit. "
