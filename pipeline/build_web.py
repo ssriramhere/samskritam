@@ -53,7 +53,7 @@ SHARD_ABOVE = 5000     # texts with more verses than this use shards
 TEXTS = [
     ("gita", "gita.json", "derivations.json", "2.47", "Chapter", "id"),
     ("meghaduta", "meghaduta.json", "meghaduta-derivations.json", "1.1", None, "named"),
-    ("mahabharata", "mahabharata.json", "mahabharata-derivations.json", "3.50.1", None, "id"),
+    ("mahabharata", "mahabharata.json", "mahabharata-derivations.json", "1.1.0", None, "id"),
     ("kumarasambhava", "kumarasambhava.json", "kumarasambhava-derivations.json", "1.1", None, "id"),
     ("rtusamhara", "rtusamhara.json", "rtusamhara-derivations.json", "1.1", None, "id"),
     ("ramayana", "ramayana.json", "ramayana-derivations.json", "1.2.14", None, "id"),
@@ -206,8 +206,15 @@ def publish_only(src: dict):
             name = (f"the Nalopākhyāna ({name} {have[0]}–{have[-1]})" if (p, have[0], have[-1]) == (3, 50, 78)
                     else f"{name} {have[0]}–{have[-1]}")
         parts.append(name)
-    if meta.get("note_template") and "{parts}" in meta["note_template"]:
-        meta["note"] = meta["note_template"].replace("{parts}", ", ".join(parts))
+    tpl = meta.get("note_template") or ""
+    if "{parts}" in tpl:
+        unit = re.search(r"added one (\S+) at a time", tpl)
+        if len(src["chapters"]) == len(all_ch) and unit:
+            # Everything is published: say so, in place of the running list.
+            meta["note"] = re.sub(r"^.*?So far: \{parts\}\. ",
+                                  f"The complete critical edition, all {len(parts)} {unit.group(1)}s. ", tpl)
+        else:
+            meta["note"] = tpl.replace("{parts}", ", ".join(parts))
 
 
 def main():
