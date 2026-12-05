@@ -1,0 +1,10 @@
+{
+  "form": "niṣādaiḥ",
+  "fix": [
+    "analysis"
+  ],
+  "why": "This should be just निषाद, not निषादैः The grammar notes themselves say it is sambodhana, which is correct.",
+  "by": "MJ",
+  "lemma": "niṣāda",
+  "grammar": "noun, vocative, masculine, singular"
+}
