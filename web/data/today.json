@@ -316,6 +316,21 @@
         "#Narmada"
       ],
       "reel": "/reels/meghaduta-1.21.mp4"
+    },
+    "1.22": {
+      "hook": "The cloud leaves a trail anyone can follow: kadamba in bloom, fresh shoots, and the smell of wet earth.",
+      "word": {
+        "dev": "सारङ्ग",
+        "iast": "sāraṅga",
+        "say": "Saa rung ga",
+        "en": "deer, bee, or rain-bird",
+        "note": "sāraṅga can mean a deer, a bee or the cātaka bird; commentators disagree on which follow the cloud here."
+      },
+      "tags": [
+        "#Monsoon",
+        "#Petrichor"
+      ],
+      "reel": "/reels/meghaduta-1.22.mp4"
     }
   },
   "heading": "Sanskrit Verses for Today",
