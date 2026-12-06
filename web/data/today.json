@@ -331,6 +331,21 @@
         "#Petrichor"
       ],
       "reel": "/reels/meghaduta-1.22.mp4"
+    },
+    "1.23": {
+      "hook": "Thunder rolls, and the Siddhas welcome the cloud: their startled beloveds rush trembling into their arms.",
+      "word": {
+        "dev": "चातक",
+        "iast": "cātaka",
+        "say": "Chaa taka",
+        "en": "the rain-bird",
+        "note": "The cātaka is said to drink only raindrops as they fall, so it waits for the cloud, beak raised to the sky."
+      },
+      "tags": [
+        "#Monsoon",
+        "#Birds"
+      ],
+      "reel": "/reels/meghaduta-1.23.mp4"
     }
   },
   "heading": "Sanskrit Verses for Today",
