@@ -10,6 +10,7 @@ Writes
                                 to pipeline/sandhi_cite.py (AI sūtra citations)
   web/data/sutras.json          sūtra number -> text (IAST), from Vidyut's
                                 sūtrapāṭha, used to check and display citations
+  web/data/sutras-deva.json     the same in Devanagari, for the sandhi panel
 """
 import json
 import os
@@ -116,14 +117,18 @@ def main():
     json.dump(dict(sorted(types.items(), key=lambda kv: -kv[1]["n"])),
               open(os.path.join(ROOT, "data/build/sandhi-types.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=1)
-    sutras = {}
+    sutras, deva = {}, {}
     with open(os.path.join(DATA, "prakriya", "sutrapatha.tsv"), encoding="utf-8") as f:
         next(f)
         for line in f:
             code, text = line.rstrip("\n").split("\t")
             # jihvāmūlīya and upadhmānīya come out of the transliteration as ≍
             sutras[code] = iast(text).replace("≍k", "ẖk").replace("≍p", "ḫp")
+            deva[code] = transliterate(text, Scheme.Slp1, Scheme.Devanagari).replace("≍", "ᳵ")
     json.dump(sutras, open(os.path.join(ROOT, "web/data/sutras.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, separators=(",", ":"))
+    # The sandhi panel shows each sūtra in Devanagari above its IAST.
+    json.dump(deva, open(os.path.join(ROOT, "web/data/sutras-deva.json"), "w", encoding="utf-8"),
               ensure_ascii=False, separators=(",", ":"))
     print(f"{len(types)} junction types, {sum(t['n'] for t in types.values())} joins; {len(sutras)} sūtras")
 
