@@ -177,6 +177,17 @@ header.top { display: flex; align-items: center; justify-content: space-between;
 .sts .sn { display: none; font-family: var(--font-mono); font-size: .72rem; color: var(--muted); background: var(--paper); border-radius: 4px; padding: 0 5px; margin-left: 6px }
 .shownums .sts .sn, .sts .sn.sn-on { display: inline }
 .sts .sr { font-size: .86rem; color: var(--muted); white-space: nowrap } .sts .sr b { font-family: var(--font-display); font-weight: 400; color: var(--ink) }
+.sts2 li { grid-template-columns: 3.4em minmax(0, 1fr); padding: 7px 0 }
+.sts2 .stl { font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600 }
+.sts2 .stb { display: flex; flex-direction: column; gap: 4px; min-width: 0 }
+.sts2 .sth { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 10px }
+.sts2 .chg { font-family: var(--font-display); font-size: .88rem; background: var(--indigo-soft); border-radius: 999px; padding: 0 9px; white-space: nowrap }
+.sts2 .stf .fd { font-family: var(--font-display); font-size: 1.05rem }
+.sts2 .stf.fin .fd { font-weight: 600 }
+.sts2 .stf .fi { font-family: var(--font-display); font-style: italic; font-size: .82rem; color: var(--muted); margin-left: 4px }
+.sts2 mark { background: color-mix(in srgb, var(--turmeric) 24%, transparent); color: var(--ink); border-radius: 3px }
+.sts2 .asp { font-size: .78rem; color: var(--ok); margin-left: 8px; white-space: nowrap }
+.sts2 .stnote { font-size: .8rem; color: var(--muted) }
 .sxr .why { font-size: .9rem }
 .sxr .rvw { display: block; margin-top: 4px; font-size: .75rem; color: var(--ok); font-weight: 600 }
 .sxfoot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px }
@@ -701,6 +712,65 @@ footer .dev { font-family: var(--font-display); color: var(--ink) }
     if (ai) { const m = ai.m || sandhiRules.model; return { ...ai, m, label: `Citation by ${modelNames[m] || m} (AI), not reviewed` }; }
     return null;
   }
+  // Sūtra steps as "what changes into what". Each citation step gives the meeting point
+  // after that sūtra ("aru t"); with the words of the join, that becomes the whole join
+  // at each step (adhikāraru te), the change itself (s becomes ru) and the letters to mark.
+  const IV = ["ai", "au", "a", "ā", "i", "ī", "u", "ū", "ṛ", "ṝ", "ḷ", "ḹ", "e", "o"];
+  const IC = ["kh", "gh", "ch", "jh", "ṭh", "ḍh", "th", "dh", "ph", "bh", "k", "g", "ṅ", "c", "j", "ñ", "ṭ", "ḍ", "ṇ", "t", "d", "n", "p", "b", "m", "y", "r", "l", "v", "ś", "ṣ", "s", "h"];
+  const DV = { a: "अ", "ā": "आ", i: "इ", "ī": "ई", u: "उ", "ū": "ऊ", "ṛ": "ऋ", "ṝ": "ॠ", "ḷ": "ऌ", "ḹ": "ॡ", e: "ए", ai: "ऐ", o: "ओ", au: "औ" };
+  const DM = { a: "", "ā": "ा", i: "ि", "ī": "ी", u: "ु", "ū": "ू", "ṛ": "ृ", "ṝ": "ॄ", "ḷ": "ॢ", "ḹ": "ॣ", e: "े", ai: "ै", o: "ो", au: "ौ" };
+  const DC = { k: "क", kh: "ख", g: "ग", gh: "घ", "ṅ": "ङ", c: "च", ch: "छ", j: "ज", jh: "झ", "ñ": "ञ", "ṭ": "ट", "ṭh": "ठ", "ḍ": "ड", "ḍh": "ढ", "ṇ": "ण", t: "त", th: "थ", d: "द", dh: "ध", n: "न", p: "प", ph: "फ", b: "ब", bh: "भ", m: "म", y: "य", r: "र", l: "ल", v: "व", "ś": "श", "ṣ": "ष", s: "स", h: "ह" };
+  const DX = { "ṃ": "ं", "ṁ": "ं", "ḥ": "ः", "'": "ऽ", "’": "ऽ" };
+  function itoks(s) {  // IAST -> [[letter, kind]], kind V vowel, C consonant, M ṃ/ḥ, S anything else
+    s = String(s).normalize("NFC").toLowerCase(); const out = [];
+    for (let i = 0; i < s.length;) {
+      const v = IV.find(x => s.startsWith(x, i)), c = !v && IC.find(x => s.startsWith(x, i));
+      const t = v || c || s[i]; out.push([t, v ? "V" : c ? "C" : DX[t] ? "M" : "S"]); i += t.length;
+    }
+    return out;
+  }
+  function tdeva(ts) {
+    return ts.map(([t, k], i) => k === "C" ? DC[t] + ((ts[i + 1] || [])[1] === "V" ? "" : "्")
+      : k === "V" ? ((ts[i - 1] || [])[1] === "C" ? DM[t] : DV[t]) : k === "M" ? DX[t] : t).join("");
+  }
+  // The pieces of a token list to mark lo..hi, widened to whole akṣaras so the
+  // Devanagari of each piece still joins up (स्ते, not स् + ते).
+  function marked(ts, lo, hi) {
+    if (hi <= lo) { hi = lo; lo = Math.max(0, lo - 1); }
+    while (lo > 0 && ts[lo - 1][1] === "C") lo--;
+    while (hi < ts.length && ts[hi - 1][1] === "C" && /[CV]/.test(ts[hi][1])) hi++;
+    return [ts.slice(0, lo), ts.slice(lo, hi), ts.slice(hi)];
+  }
+  const SLP_I = { A: "ā", I: "ī", U: "ū", f: "ṛ", F: "ṝ", x: "ḷ", X: "ḹ", E: "ai", O: "au", M: "ṃ", H: "ḥ", K: "kh", G: "gh", N: "ṅ", C: "ch", J: "jh", Y: "ñ", w: "ṭ", W: "ṭh", q: "ḍ", Q: "ḍh", R: "ṇ", T: "th", D: "dh", P: "ph", B: "bh", S: "ś", z: "ṣ" };
+  const slpIast = s => [...String(s)].map(c => SLP_I[c] || c).join("");
+  function stepForms(j, steps) {
+    // steps: [code, text, result fragment]; null when the fragments don't fit the words
+    const [fa, ib] = j.k.split("|").map(slpIast), a = j.a.normalize("NFC"), b = j.b.normalize("NFC");
+    const P = { d: "t", g: "k", b: "p", "ḍ": "ṭ", j: "k", c: "k" };
+    const under = [a, a.replace(/ḥ$/, "s"), a.replace(/ḥ$/, "r"), a.replace(/ṃ$/, "m"), a.replace(/[dgbḍjc]$/, m => P[m])].find(u => u.endsWith(fa));
+    if (under === undefined || !b.startsWith(ib) || !steps.every(s => s[2])) return null;
+    const stem = itoks(under.slice(0, under.length - fa.length)), rest = itoks(b.slice(ib.length));
+    const start = { stem: under, note: under !== a ? (a.endsWith("ḥ") ? `The visarga of ${j.ad} stands for ${under.endsWith("s") ? "an s" : "an r"}.` : a.endsWith("ṃ") ? `The anusvāra of ${j.ad} stands for an m.` : "") : "" };
+    let prev = itoks(`${fa} ${ib}`);
+    const out = steps.map(([, , r], k) => {
+      const cur = itoks(r.trim());
+      let p = 0; while (p < prev.length && p < cur.length && prev[p][0] === cur[p][0]) p++;
+      let q = 0; while (q < prev.length - p && q < cur.length - p && prev[prev.length - 1 - q][0] === cur[cur.length - 1 - q][0]) q++;
+      const was = prev.slice(p, prev.length - q).map(t => t[0]).join("").trim(), now = cur.slice(p, cur.length - q).map(t => t[0]).join("").trim();
+      // The fragments keep a space between the words; the last step shows the
+      // join as printed, so a join inside one printed word loses it.
+      const keep = k < steps.length - 1 || j.x, sp = t => !keep && t[0] === " ";
+      const shown = cur.filter(t => !sp(t)), before = n => cur.slice(0, n).filter(t => !sp(t)).length;
+      const full = [...stem, ...shown, ...rest];
+      prev = cur;
+      return { was, now, full, lo: stem.length + before(p), hi: stem.length + before(cur.length - q) };
+    });
+    const last = out[out.length - 1], flat = s => s.replace(/[\s'’]/g, "").normalize("NFC");
+    if (last) last.printed = flat(last.full.map(t => t[0]).join("")) === flat(j.r);
+    return { start, steps: out };
+  }
+  const iMark = ([x, y, z]) => `${esc(x.map(t => t[0]).join(""))}<mark>${esc(y.map(t => t[0]).join(""))}</mark>${esc(z.map(t => t[0]).join(""))}`;
+  const dMark = ([x, y, z]) => `${esc(tdeva(x))}<mark>${esc(tdeva(y))}</mark>${esc(tdeva(z))}`;
   // Sūtras show as their words; the numbers (6.1.77) are an opt-in, remembered per browser.
   const NUMS_KEY = "sk.sutraNums";
   const showNums = () => { try { return localStorage.getItem(NUMS_KEY) === "1"; } catch { return false; } };
@@ -726,6 +796,23 @@ footer .dev { font-family: var(--font-display); color: var(--ink) }
     const step = ([code, txt, r], k) => `<li><span class="stn">${k + 1}.</span><span class="sd">${txt
         ? `${sutraHref(code) ? `<a href="${sutraHref(code)}" target="_blank" rel="noopener" title="Sūtra ${esc(code)} on ashtadhyayi.com">${esc((sutraDeva && sutraDeva[code]) || txt)}</a>` : esc((sutraDeva && sutraDeva[code]) || txt)}<span class="sn">${esc(code)}</span><span class="sti">${esc(txt)}</span>`
         : `<span class="sn sn-on">${esc(code)}</span> <em class="sti">not found in the Aṣṭādhyāyī</em>`}</span>${r ? `<span class="sr">→ <b>${esc(r)}</b></span>` : ""}</li>`;
+    const sutra = (code, txt) => txt
+        ? `${sutraHref(code) ? `<a href="${sutraHref(code)}" target="_blank" rel="noopener" title="Sūtra ${esc(code)} on ashtadhyayi.com">${esc((sutraDeva && sutraDeva[code]) || txt)}</a>` : esc((sutraDeva && sutraDeva[code]) || txt)}<span class="sn">${esc(code)}</span><span class="sti">${esc(txt)}</span>`
+        : `<span class="sn sn-on">${esc(code)}</span> <em class="sti">not found in the Aṣṭādhyāyī</em>`;
+    const change = (w, n) => { const was = w.replace(/\s+/g, " + "), now = n.replace(/\s+/g, " + "); return !was && !now ? "" : !now ? `the <i>${esc(was)}</i> is dropped` : !was ? `<i>${esc(now)}</i> is added` : `<i>${esc(was)}</i> becomes <i>${esc(now)}</i>`; };
+    const steps = (j, s) => {
+      const f = stepForms(j, s);
+      if (!f) return `<ol class="sts">${s.map(step).join("")}</ol>`;
+      let head = "";
+      if (f.start.stem !== j.a.normalize("NFC")) {
+        const a = itoks(j.a), u = itoks(f.start.stem); let p = 0; while (p < a.length && p < u.length && a[p][0] === u[p][0]) p++;
+        const parts = marked(u, p, u.length), bt = itoks(j.b);
+        head = `<li class="st0"><span class="stl">Start</span><div class="stb"><div class="stf"><span class="fd">${dMark(parts)} + ${esc(tdeva(bt))}</span> <span class="fi">${iMark(parts)} + ${esc(j.b)}</span></div>${f.start.note ? `<div class="stnote">${esc(f.start.note)}</div>` : ""}</div></li>`;
+      }
+      return `<ol class="sts sts2">${head}${s.map(([code, txt], k) => { const x = f.steps[k], parts = marked(x.full, x.lo, x.hi), c = change(x.was, x.now);
+        return `<li><span class="stn">${k + 1}.</span><div class="stb"><div class="sth"><span class="sd">${sutra(code, txt)}</span>${c ? `<span class="chg">${c}</span>` : ""}</div>
+          <div class="stf${x.printed ? " fin" : ""}"><span class="fd">${dMark(parts)}</span> <span class="fi">${iMark(parts)}</span>${x.printed ? `<span class="asp">✓ as printed</span>` : ""}</div></div></li>`; }).join("")}</ol>`;
+    };
     body.innerHTML = `<div class="sxcredit"><span>${credit}</span><label><input type="checkbox" id="sxnums"${showNums() ? " checked" : ""}> Show sūtra numbers</label></div>`
       + chunks.map((c, ci) => `<div class="ch"><div class="eq">${esc(c.d)}</div>
       <div class="eqi">${c.h.map(([t, on]) => on ? `<span class="j">${esc(t)}</span>` : esc(t)).join("")}</div>
@@ -733,7 +820,7 @@ footer .dev { font-family: var(--font-display); color: var(--ink) }
       ${c.j.map((j, ji) => { const cit = citation(j.k), key = `${ci}.${ji}`;
         return `<div class="sxr${sjSel === key ? " sel" : ""}" data-key="${key}"${sjSel === key ? ` aria-current="true"` : ""}>
           <div class="c"><span class="cl">Sandhi</span><span class="jd">${esc(j.ad)} + ${esc(j.bd)} → ${esc(j.rd)}</span><span class="ji">${esc(j.a)} + ${esc(j.b)} → ${esc(j.r)}</span></div>
-          <div class="c"><span class="cl">Aṣṭādhyāyī sūtra</span>${cit && cit.s.length ? `<ol class="sts">${cit.s.map(step).join("")}</ol>` : `<span class="hint">No citation yet.</span>`}</div>
+          <div class="c"><span class="cl">Aṣṭādhyāyī sūtra</span>${cit && cit.s.length ? steps(j, cit.s) : `<span class="hint">No citation yet.</span>`}</div>
           <div class="c"><span class="cl">Explanation</span><span class="why">${cit ? esc(cit.why) : ""}</span>${cit && cit.reviewed ? `<span class="rvw">✓ Reviewed, suggested by ${esc(cit.by)}</span>` : ""}</div>
         </div>`; }).join("")}</div></div>`).join("")
       + `<div class="sxfoot"><button type="button" class="sxfix" id="sxopen">Suggest a correction</button>
