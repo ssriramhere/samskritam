@@ -38,7 +38,73 @@ def dev(s: str) -> str:
     return transliterate(s, Scheme.Iast, Scheme.Devanagari)
 
 
-trace, render = sandhi.trace, sandhi.render
+trace, render, explain_line, SKIP = sandhi.trace, sandhi.render, sandhi.explain_line, sandhi.SKIP
+
+
+def printed_groups(words, line):
+    """Printed-chunk index of each word, for words that come without one:
+    trace the joins once, then see where the printed line has a space
+    between neighbouring words. None if the line can't be traced."""
+    joins = explain_line(words, [0] * len(words), line)
+    if joins is None:
+        return None
+    slp = to_slp1(line)
+    pos = [i for i, c in enumerate(slp) if c not in SKIP]
+    at = {j["right"]: (j["at"], j["len"]) for j in joins}
+    groups, g, n = [0], 0, len(to_slp1(words[0]))
+    for i in range(1, len(words)):
+        if i in at:
+            b, ln = at[i]
+            n = b + ln + len(to_slp1(words[i])) - 1
+            lo, hi = b - 1, b + max(ln, 1)
+        else:
+            lo, hi = n - 1, n
+            n += len(to_slp1(words[i]))
+        lo, hi = max(lo, 0), min(hi, len(pos) - 1)
+        if " " in slp[pos[lo] + 1:pos[hi]]:
+            g += 1
+        groups.append(g)
+    return groups
+
+
+NASAL = {**dict.fromkeys("kKgGN", "N"), **dict.fromkeys("cCjJY", "Y"), **dict.fromkeys("wWqQR", "R"),
+         **dict.fromkeys("tTdDn", "n"), **dict.fromkeys("pPbBm", "m")}
+
+
+def nasal_spelling(word):
+    """saṃjaya -> sañjaya: the recited text writes a word-internal anusvāra
+    before a stop as the stop's own nasal, where the treebank has ṃ."""
+    w = to_slp1(word)
+    return iast("".join(NASAL[w[i + 1]] if c == "M" and i + 1 < len(w) and w[i + 1] in NASAL else c
+                        for i, c in enumerate(w)))
+
+
+def trace_recited(words, lines):
+    """(words, groups, line) parts for a verse whose words come without the
+    printed text: the whole verse if it traces, else one recited line at a
+    time, each taking the longest run of the remaining words that traces.
+    Returns the parts and whether every line was traced."""
+    for ws in (words, [nasal_spelling(w) for w in words]):
+        whole = " ".join(lines)
+        g = printed_groups(ws, whole)
+        if g is not None:
+            return [(ws, g, whole)], True
+    parts, complete, i = [], True, 0
+    for ln in lines:
+        for end in range(len(words), i, -1):
+            found = None
+            for ws in (words[i:end], [nasal_spelling(w) for w in words[i:end]]):
+                g = printed_groups(ws, ln)
+                if g is not None:
+                    found = (ws, g, ln)
+                    break
+            if found:
+                parts.append(found)
+                i = end
+                break
+        else:
+            complete = False
+    return parts, complete and i == len(words)
 
 
 def pick_examples(cands, k=3):
@@ -80,6 +146,18 @@ def main():
         for c in data["chapters"]:
             for v in c["verses"]:
                 verse, partial = [], False
+                if v.get("layer") == "dcs-treebank":
+                    # The treebank's half-verse text is already split into words,
+                    # so trace the words against the recited text instead.
+                    words = [t["form"] for h in v["halves"] for g in h["groups"] for t in g["tokens"]]
+                    parts, complete = trace_recited(words, v["lines"])
+                    lines[0] += 1
+                    lines[1 if complete else 2] += 1
+                    for ws, gs, ln in parts:
+                        verse += render(ws, gs, ln, explain_line(ws, gs, ln), types, f"{slug} {v['id']}")
+                    if verse or not complete:
+                        out[v["id"]] = {"c": verse, **({} if complete else {"p": 1})}
+                    continue
                 for h in v["halves"]:
                     words, groups = [], []
                     for n, g in enumerate(h["groups"]):

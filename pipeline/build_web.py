@@ -160,10 +160,10 @@ SOURCES = {
     "ramayana": [["Text and word analysis", DCS, _dcs("Rāmāyaṇa")]],
     "kathopanisad": [["Text and word analysis", DCS, _dcs("Kaṭhopaniṣad")]],
     "astavakragita": [["Text and word analysis", DCS, _dcs("Aṣṭāvakragīta")]],
-    "mahabharata": [["Text and word analysis", DCS, _dcs("Mahābhārata")],
-                    ["Selection and numbering of lines; lines the corpus lacks",
-                     "Critical edition, electronic text © Bhandarkar Oriental Research Institute, Pune",
-                     "https://bombay.indology.info/mahabharata/statement.html"]],
+    "mahabharata": [["Text", "Critical edition, Bhandarkar Oriental Research Institute, Pune; "
+                              "electronic text © BORI, 1999, shown for lines the corpus lacks",
+                     "https://bombay.indology.info/mahabharata/statement.html"],
+                    ["Word analysis", DCS, _dcs("Mahābhārata")]],
 }
 
 
