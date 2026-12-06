@@ -25,3 +25,6 @@ node_modules/
 .venv/
 *.part
 data/compare/
+
+# Alpa model and the rendered verse audio (pipeline/voice.py); the audio is uploaded to Blob
+data/voice/
