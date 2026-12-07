@@ -36,7 +36,7 @@ td { padding: 2px 12px 2px 0 }
 <body>
 <main>
   <h1>Voice test: the Rāmāyaṇa read in your browser</h1>
-  <p class="mut">Nothing here is recorded ahead of time. The first visit downloads Alpa (23 MB), ONNX Runtime and Pyodide, which runs Alpa's own text reader; after that the browser keeps them. Each verse is then spoken on this device, the next one while the current one plays. Not linked from the site.</p>
+  <p class="mut">Nothing here is recorded ahead of time. The first visit downloads the voice once (about 33 MB: Alpa's model and ONNX Runtime); Alpa's text reader is the site's own JavaScript port, so no Python is downloaded. After that the browser keeps them. Each verse is then spoken on this device, the next one while the current one plays. Not linked from the site.</p>
   <div class="bar">
     <label>Kāṇḍa <select id="k"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
     <label>Sarga <input id="s" type="number" min="1" value="1" inputmode="numeric"></label>
@@ -57,39 +57,17 @@ td { padding: 2px 12px 2px 0 }
   <div id="verses"></div>
   <p class="mut">Read aloud by <a href="https://huggingface.co/77ethers/alpa">Alpa</a> (Apache-2.0), built on <a href="https://github.com/n4ze3m/tiny-voca">tiny-voca</a> and trained on AI4Bharat's <a href="https://huggingface.co/datasets/ai4bharat/Rasa">Rasa</a> recordings (CC BY 4.0). Text: Digital Corpus of Sanskrit (Oliver Hellwig), CC BY 4.0.</p>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.wasm.min.js"></script>
-<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script src="/alpa.js"></script>
 <script>
 (async () => {
-  const HF = "https://huggingface.co/77ethers/alpa/resolve/main/";
   const $ = id => document.getElementById(id), status = (t, bad) => { $("status").textContent = t; $("status").className = bad ? "bad" : ""; };
-  let py, session, cfg, verses = [], run = 0, ctx;
+  let verses = [], run = 0, ctx;
   const t0 = performance.now();
   try {
-    status("Downloading Pyodide and Alpa's text reader…");
-    py = await loadPyodide();
-    const text = await (await fetch(HF + "alpa/text.py")).text();
-    py.FS.mkdirTree("/home/pyodide/alpa");
-    py.FS.writeFile("/home/pyodide/alpa/__init__.py", "");
-    py.FS.writeFile("/home/pyodide/alpa/text.py", text);
-    py.runPython(`
-import sys, json
-sys.path.insert(0, "/home/pyodide")
-from alpa import text as T
-PH = set(T.PHONES) | {T.UNK}
-def prep(words):
-    p = T.phonemize(" ".join(w + e for w, e in words))
-    spoken = [i for i, (w, e) in enumerate(words) if any(s in PH for s in T.phonemize(w).symbols)]
-    return json.dumps({"ids": p.ids, "weight": p.weight, "phone": [s in PH for s in p.symbols], "spoken": spoken})
-`);
-    status("Downloading the voice model (23 MB)…");
-    cfg = await (await fetch(HF + "onnx/alpa-v0.2.json")).json();
-    const fp = py.runPython("T.frontend_fingerprint()");
-    if (fp !== cfg.frontend_fingerprint) throw new Error("Alpa's text reader and model don't match");
-    ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
-    ort.env.wasm.numThreads = 1;
-    session = await ort.InferenceSession.create(HF + "onnx/alpa-v0.2.onnx", { executionProviders: ["wasm"] });
-    $("tSetup").textContent = `${((performance.now() - t0) / 1000).toFixed(1)} s`;
+    const cached = await Alpa.isCached();
+    status(cached ? "Starting the voice (already on this device)…" : "Downloading the voice (once)…");
+    await Alpa.load((got, total) => status(`Downloading the voice (once): ${(got / 1048576).toFixed(0)} of ${(total / 1048576).toFixed(0)} MB`));
+    $("tSetup").textContent = `${((performance.now() - t0) / 1000).toFixed(1)} s${cached ? " (voice already on this device)" : ""}`;
     $("stats").hidden = false;
     status("Ready. Choose a sarga, then Play sarga, or tap a verse to start there.");
     $("play").disabled = false;
@@ -98,13 +76,10 @@ def prep(words):
   async function show() {
     stop();
     const k = $("k").value, s = $("s").value;
-    try {
-      const d = await (await fetch(`data/ramayana/${k}.${s}.json`)).json();
-      verses = d.verses;
-    } catch (e) { status(`No sarga ${k}.${s}.`, true); verses = []; }
+    try { verses = (await (await fetch(`data/ramayana/${k}.${s}.json`)).json()).verses; }
+    catch (e) { status(`No sarga ${k}.${s}.`, true); verses = []; }
     $("verses").innerHTML = verses.map((v, i) => `<div class="v" data-i="${i}"><span class="id">${v.id}</span><div class="dev">${
-      verse(v).map((w, j) => `<span class="w" data-j="${j}">${w[0]}</span>`).join(" ")
-    }</div><span class="st"></span></div>`).join("");
+      verse(v).map((w, j) => `<span class="w" data-j="${j}">${w[0]}</span>`).join(" ")}</div><span class="st"></span></div>`).join("");
     if (verses.length) status(`${verses.length} verses. Play sarga, or tap a verse.`);
   }
   // The verse as printed, word by word, with a comma at each pāda break and a daṇḍa at each half's end.
@@ -118,23 +93,14 @@ def prep(words):
     return out;
   }
   async function speak(v) {
-    const words = verse(v), t = performance.now();
-    const p = JSON.parse(py.globals.get("prep")(py.toPy(words)));
-    const i64 = a => new ort.Tensor("int64", BigInt64Array.from(a.map(BigInt)), [1, a.length]);
-    const one = x => new ort.Tensor("float32", Float32Array.from([x]), [1]);
-    const out = await session.run({ tokens: i64(p.ids), weight: i64(p.weight), voice: new ort.Tensor("int64", BigInt64Array.from([BigInt($("voice").value)]), [1]),
-      speed: one(1), pitch_shift: one(0), pitch_range: one(1) });
-    const audio = out.audio.data, dur = out.durations.data, sec = cfg.hop / cfg.sample_rate;
-    const spans = []; let at = 0, prev = false;
-    p.phone.forEach((ph, i) => { const n = Number(dur[i]) * sec; if (ph) { if (!prev) spans.push([at, at]); spans[spans.length - 1][1] = at + n; } at += n; prev = ph; });
-    const times = spans.length === p.spoken.length ? p.spoken.map((j, i) => [j, ...spans[i]]) : [];
-    return { audio, times, work: (performance.now() - t) / 1000, len: audio.length / cfg.sample_rate };
+    const t = performance.now(), r = await Alpa.speak(verse(v), $("voice").value === "1" ? "male" : "female");
+    return { ...r, work: (performance.now() - t) / 1000 };
   }
   let made = 0, worked = 0, n = 0, firstWait = null;
   function playBuf(r, el, token) {
     return new Promise(res => {
-      ctx = ctx || new AudioContext({ sampleRate: cfg.sample_rate });
-      const b = ctx.createBuffer(1, r.audio.length, cfg.sample_rate); b.copyToChannel(r.audio, 0);
+      ctx = ctx || new AudioContext({ sampleRate: Alpa.SR });
+      const b = ctx.createBuffer(1, r.audio.length, Alpa.SR); b.copyToChannel(r.audio, 0);
       const src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination);
       const start = ctx.currentTime + 0.05; src.start(start);
       const ws = el.querySelectorAll(".w"); el.classList.add("playing"); el.scrollIntoView({ block: "center", behavior: "smooth" });
