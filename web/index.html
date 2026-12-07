@@ -327,7 +327,15 @@ p.launch strong { color: var(--ink); font-weight: 600 }
 .pvoice { display: inline-flex; align-items: center; gap: 4px; font-size: .78rem; color: var(--muted) }
 .pvoice select { font-size: .78rem; padding: 3px 4px }
 .pnote { font-size: .8rem; color: var(--muted); margin: 4px 0 0 }
-#lines.playing .tk { color: var(--muted); transition: color .12s, background-color .12s }
+.pon { display: inline-flex; align-items: center; gap: 5px; font-size: .78rem; font-weight: 600; padding-left: 8px; border-left: 1px solid var(--rule) }
+.pon input { width: 15px; height: 15px; accent-color: var(--indigo); margin: 0 }
+.pprep, .pend { flex-basis: 100%; font-size: .8rem; color: var(--muted); padding: 2px 6px 4px }
+.pprep[hidden], .pend[hidden] { display: none }
+.pprepn { font-family: var(--font-mono, monospace) }
+.pprepbar { height: 4px; border-radius: 2px; background: var(--rule); margin-top: 4px } .pprepbar > div { height: 4px; width: 0; border-radius: 2px; background: var(--indigo) }
+.pend { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--ink) }
+.pnext { border-radius: 999px !important; background: var(--indigo) !important; color: var(--paper) !important; border: 0 !important; font-weight: 600; font-size: .85rem !important }
+#lines.playing .tk { color: color-mix(in srgb, var(--muted) 62%, var(--paper)); transition: color .12s, background-color .12s }
 #lines.playing .tk.said { color: var(--ink) }
 #lines.playing .tk.say { color: var(--ink); background: color-mix(in srgb, var(--turmeric) 24%, transparent); box-shadow: inset 0 -3px 0 var(--turmeric); border-radius: 5px }
 .pada { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 18px; flex-wrap: wrap }
@@ -452,6 +460,9 @@ footer .dev { font-family: var(--font-display); color: var(--ink) }
               <span id="ptime" class="ptime">0:00 / 0:00</span>
               <div class="pspeed" role="group" aria-label="Speed"><button type="button" data-r="1" aria-pressed="true">Normal</button><button type="button" data-r="0.75" aria-pressed="false">Slow</button></div>
               <label class="pvoice">Voice <select id="pvoice"><option value="female">Female</option><option value="male">Male</option></select></label>
+              <label class="pon"><input type="checkbox" id="pon"> Play on</label>
+              <div class="pprep" id="pprep" hidden><span id="pprept">Preparing the voice. It runs on your device and downloads once (about 33 MB); after that, Listen starts within a second.</span> <span class="pprepn" id="pprepn"></span><div class="pprepbar"><div id="pprepb"></div></div></div>
+              <div class="pend" id="pend" hidden><span id="pendt"></span> <button type="button" id="pnextch" class="pnext">Next ▶</button></div>
             </div>
           </div>
         </div>
@@ -460,7 +471,7 @@ footer .dev { font-family: var(--font-display); color: var(--ink) }
           <div class="line"><div class="dev">कर्मण्येवाधिकारस्ते मा फलेषु कदाचन</div><div class="iast">karmaṇyevādhikāraste mā phaleṣu kadācana</div></div>
           <div class="line"><div class="dev">मा कर्मफलहेतुर्भूर् मा ते सङ्गो ऽस्त्वकर्मणि</div><div class="iast">mā karmaphalaheturbhūr mā te saṅgo 'stvakarmaṇi</div></div>
         </div>
-        <p class="pnote" id="pnote" hidden>Read aloud by <a href="https://huggingface.co/77ethers/alpa" target="_blank" rel="noopener">Alpa</a>, an AI voice (Apache-2.0). Spoken, not chanted. Tap a word to start from it.</p>
+        <p class="pnote" id="pnote" hidden>Read aloud by <a href="https://huggingface.co/77ethers/alpa" target="_blank" rel="noopener">Alpa</a> (Apache-2.0), an AI voice built on <a href="https://github.com/n4ze3m/tiny-voca" target="_blank" rel="noopener">tiny-voca</a> and trained on AI4Bharat's <a href="https://huggingface.co/datasets/ai4bharat/Rasa" target="_blank" rel="noopener">Rasa</a> recordings (CC BY 4.0), with pronunciation rules after <a href="https://github.com/prathoshap/vagdhenu" target="_blank" rel="noopener">Vāgdhenu</a>. Spoken, not chanted. Tap a word to start from it.</p>
         <audio id="aud" preload="none"></audio>
         <div class="meter" id="meter">Meter: <b>anuṣṭubh</b> (pathyā). <span style="color:var(--turmeric)">ऽ</span> guru, <span style="color:var(--turmeric)">।</span> laghu.</div>
         <div class="trans" id="trans"></div>
@@ -1174,7 +1185,7 @@ footer .dev { font-family: var(--font-display); color: var(--ink) }
     }).catch(() => { if (seq === loadSeq) $("words").innerHTML = `<span class="hint">This chapter could not load. Reload the page to try again.</span>`; });
   }
 
-  $("words").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) renderDetail(+b.dataset.i); });
+  $("words").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) { if (vrec) stopVoice(); renderDetail(+b.dataset.i); } });
   $("lines").addEventListener("click", e => {
     const any = e.target.closest(".tk"); if (any && !$("player").hidden) seekWord(any.dataset.k);
     const t = e.target.closest(".tk.on"); if (!t) return;
@@ -1187,74 +1198,138 @@ footer .dev { font-family: var(--font-display); color: var(--ink) }
     else if (e.key === "/") { $("q").focus(); e.preventDefault(); }
   });
   // ---- Listen: the verse read aloud by Alpa, each word lit as it is spoken ----
-  // pipeline/voice.py makes one MP3 per chapter and voice, with each verse's start and end
-  // and each word's times (web/data/<text>/<chapter>-voice.json); audio.json says where the
-  // MP3s are. Listen shows only when both are there for the verse on screen.
-  let audioBase = null, vdata = null, vrec = null, vfile = "", raf = 0;
+  // Recorded: pipeline/voice.py makes one MP3 per chapter and voice, with each verse's start
+  // and end and each word's times (web/data/<text>/<chapter>-voice.json); audio.json says where
+  // the MP3s are. Any verse without a recording (the Rāmāyaṇa and Mahābhārata) is spoken in the
+  // browser by web/alpa.js, which downloads the voice once. Either way a clip is {src, s, e, w},
+  // played by the one <audio> element from s to e, with w = [[word key, start, end], ...].
+  let audioBase = null, vdata = null, vrec = null, vfile = "", raf = 0, autoNext = false, vseq = 0;
   const vpref = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
   const vsave = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-  let voice = vpref("sk.voice", "female"), rate = +vpref("sk.rate", "1");
-  const aud = $("aud"), PLAY = `<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>`,
+  let voice = vpref("sk.voice", "female"), rate = +vpref("sk.rate", "1"), playOn = vpref("sk.playon", "0") === "1";
+  const aud = $("aud"), made = new Map(), PLAY = `<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>`,
     PAUSE = `<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1" fill="currentColor"/><rect x="14" y="4" width="5" height="16" rx="1" fill="currentColor"/></svg>`;
   const audioReady = getJSON("data/audio.json").then(a => (audioBase = a.base)).catch(() => null);
   const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
-  function voiceFor(v) {
-    stopVoice();
-    $("listen").hidden = true;
-    const slug = text.slug, ch = curCh;
-    Promise.all([audioReady, getJSON(`data/${slug}/${ch}-voice.json`).catch(() => null)]).then(([base, d]) => {
-      if (current !== v || !base || !d) return;
-      vdata = d;
-      if (!d.voices[voice]) voice = Object.keys(d.voices)[0];
-      $("pvoice").value = voice;
-      [...$("pvoice").options].forEach(o => (o.disabled = !d.voices[o.value]));
-      $("listen").hidden = !(d.voices[voice] && d.voices[voice].verses[v.id]);
+  const recorded = v => vdata && vdata.voices[voice] && vdata.voices[voice].verses[v.id];
+  // The verse as printed, word by word with the page's word keys: a comma at each pāda break,
+  // a daṇḍa at the end of each half and ॥ at the end (as pipeline/voice.py reads it).
+  function sayWords(v) {
+    const out = [];
+    v.dev.forEach((line, li) => {
+      const toks = v.lt && v.lt[li], ws = toks ? toks.map((t, j) => [`${li}.${j}`, t[1]]) : line.split(/\s+/).filter(Boolean).map(w => [null, w]);
+      const pb = new Set(toks && v.pb && v.pb[li] || []);
+      ws.forEach(([k, w], j) => out.push([k, w, li === v.dev.length - 1 && j === ws.length - 1 ? "॥" : j === ws.length - 1 ? "।" : pb.has(j) ? "," : ""]));
     });
+    return out;
+  }
+  function wav(f) {   // Float32 samples -> a 16-bit WAV blob URL the <audio> element can play
+    const b = new DataView(new ArrayBuffer(44 + f.length * 2)), w = (o, s) => [...s].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
+    w(0, "RIFF"); b.setUint32(4, 36 + f.length * 2, true); w(8, "WAVEfmt "); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true);
+    b.setUint32(24, Alpa.SR, true); b.setUint32(28, Alpa.SR * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); w(36, "data"); b.setUint32(40, f.length * 2, true);
+    f.forEach((x, i) => b.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x)) * 32767, true));
+    return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
+  }
+  let alpaJs = null;
+  const loadAlpaJs = () => alpaJs || (alpaJs = window.Alpa ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement("script"); s.src = "/alpa.js"; s.onload = ok; s.onerror = () => { alpaJs = null; no(new Error("alpa")); }; document.head.appendChild(s); }));
+  // A verse spoken in the browser, kept for the visit (keyed by text, verse and voice).
+  function madeClip(v) {
+    const key = `${text.slug}/${v.id}/${voice}`;
+    if (!made.has(key)) {
+      const words = sayWords(v);
+      made.set(key, loadAlpaJs().then(() => Alpa.speak(words.map(([, w, e]) => [w, e]), voice)).then(r => ({
+        src: wav(r.audio), s: 0, e: r.len, w: r.times.map(([j, s, e]) => [words[j][0], s, e]).filter(x => x[0]) }))
+        .catch(e => { made.delete(key); throw e; }));
+    }
+    return made.get(key);
+  }
+  function clipFor(v) {
+    const rec = recorded(v);
+    return rec ? Promise.resolve({ src: audioBase + vdata.voices[voice].file, s: rec.s, e: rec.e, w: rec.w }) : madeClip(v);
+  }
+  let vready = Promise.resolve();
+  function voiceFor(v) {
+    const go = autoNext; autoNext = false;
+    stopVoice();
+    const slug = text.slug, ch = curCh;
+    vready = Promise.all([audioReady, getJSON(`data/${slug}/${ch}-voice.json`).catch(() => null)])
+      .then(([base, d]) => { if (text.slug === slug && curCh === ch) vdata = base && d ? d : null; });
+    if (go) startVoice();
   }
   function stopVoice() {
-    cancelAnimationFrame(raf); aud.pause(); vrec = null;
-    $("player").hidden = true; $("pnote").hidden = true;
+    cancelAnimationFrame(raf); aud.pause(); vrec = null; vseq++;
+    $("player").hidden = true; $("pnote").hidden = true; $("pprep").hidden = true; $("pend").hidden = true; $("listen").hidden = false;
     $("lines").classList.remove("playing");
     document.querySelectorAll("#lines .tk.say, #lines .tk.said").forEach(e => e.classList.remove("say", "said"));
   }
-  function startVoice(at) {
-    const vd = vdata && vdata.voices[voice]; if (!vd || !vd.verses[current.id]) return;
-    vrec = vd.verses[current.id];
-    const src = audioBase + vd.file;
-    if (vfile !== src) { aud.src = src; vfile = src; }
-    $("listen").hidden = true; $("player").hidden = false; $("pnote").hidden = false;
+  async function startVoice(at) {
+    const v = current, seq = ++vseq;
+    $("listen").hidden = true; $("player").hidden = false; $("pnote").hidden = false; $("pend").hidden = true;
+    $("pplay").innerHTML = PLAY; $("pplay").disabled = true; $("ptime").textContent = "0:00 / 0:00"; $("pfill").style.width = "0";
+    await vready;
+    if (seq !== vseq) return;
+    if (!recorded(v)) {
+      await loadAlpaJs().catch(() => null);
+      if (window.Alpa && !made.has(`${text.slug}/${v.id}/${voice}`) && !(await Alpa.isCached())) {
+        $("pprep").hidden = false; $("pprepn").textContent = "";
+      }
+      if (window.Alpa) Alpa.load((got, total) => { $("pprepn").textContent = `${(got / 1048576).toFixed(0)} / ${(total / 1048576).toFixed(0)} MB`; $("pprepb").style.width = `${(100 * got / total).toFixed(0)}%`; }).catch(() => {});
+    }
+    let clip;
+    try { clip = await clipFor(v); } catch (e) {
+      if (seq === vseq) { $("pprep").hidden = false; $("pprept").textContent = "The voice could not be loaded. Check your connection and try again."; }
+      return;
+    }
+    if (seq !== vseq || current !== v) return;
+    $("pprep").hidden = true; $("pplay").disabled = false;
+    vrec = clip;
+    if (vfile !== clip.src) { aud.src = clip.src; vfile = clip.src; }
     $("lines").classList.add("playing");
-    const go = () => { aud.currentTime = at != null ? at : vrec.s; aud.playbackRate = rate; aud.play().catch(() => {}); };
-    if (aud.readyState >= 1) go(); else aud.addEventListener("loadedmetadata", go, { once: true }), aud.load();
+    const goPlay = () => { aud.currentTime = at != null ? at : clip.s; aud.playbackRate = rate; aud.play().catch(() => {}); };
+    if (aud.readyState >= 1) goPlay(); else aud.addEventListener("loadedmetadata", goPlay, { once: true }), aud.load();
     tick();
+    if (playOn) { const nx = verses[verses.indexOf(v) + 1]; if (nx && !recorded(nx)) madeClip(nx).catch(() => {}); }
+  }
+  function finished() {   // the verse has been read to its end
+    if (!playOn) return;
+    const i = verses.indexOf(current);
+    if (i + 1 < verses.length) { autoNext = true; renderVerse(verses[i + 1]); return; }
+    const k = tindex.chapters.findIndex(c => c.id === curCh);
+    if (tindex.chapters[k + 1]) {
+      const lv = (text.levels || []).slice(-1)[0] || "Chapter";
+      $("pendt").textContent = `${lv} ${chLabel(curCh)} finished.`; $("pnextch").textContent = `Next ${lv.toLowerCase()} ▶`; $("pend").hidden = false;
+    }
   }
   function tick() {
     cancelAnimationFrame(raf);
     if (!vrec) return;
-    const t = aud.currentTime, r = vrec;
-    if (t >= r.e - 0.01 && !aud.paused) aud.pause();
-    const now = r.w.filter(w => w[1] <= t + 0.02).pop(), k = now && t < r.e - 0.01 ? now[0] : null;
+    const t = aud.currentTime, r = vrec, done = t >= r.e - 0.01;
+    if (done && !aud.paused) { aud.pause(); return finished(); }
+    const now = r.w.filter(w => w[1] <= t + 0.02).pop(), k = now && !done ? now[0] : null;
     document.querySelectorAll("#lines .tk").forEach(e => {
       const w = r.w.find(x => x[0] === e.dataset.k);
       e.classList.toggle("say", !!k && e.dataset.k === k);
-      e.classList.toggle("said", !!w && (w[2] <= t + 0.02 || t >= r.e - 0.01) && e.dataset.k !== k);
+      e.classList.toggle("said", !!w && (w[2] <= t + 0.02 || done) && e.dataset.k !== k);
     });
     const pos = Math.max(0, Math.min(t, r.e) - r.s), len = r.e - r.s;
     $("pfill").style.width = `${(100 * pos / len).toFixed(1)}%`;
     $("pbar").setAttribute("aria-valuenow", Math.round(100 * pos / len));
     $("ptime").textContent = `${mmss(pos)} / ${mmss(len)}`;
     $("pplay").innerHTML = aud.paused ? PLAY : PAUSE;
-    $("pplay").setAttribute("aria-label", aud.paused ? (t >= r.e - 0.01 ? "Play again" : "Play") : "Pause");
+    $("pplay").setAttribute("aria-label", aud.paused ? (done ? "Play again" : "Play") : "Pause");
     if (!aud.paused) raf = requestAnimationFrame(tick);
   }
-  function seekWord(k) { const w = vrec && vrec.w.find(x => x[0] === k); if (w) startVoice(w[1]); }
+  function seekWord(k) { const w = vrec && vrec.w.find(x => x[0] === k); if (w) { aud.currentTime = w[1]; if (aud.paused) aud.play().catch(() => {}); tick(); } }
   aud.addEventListener("play", tick); aud.addEventListener("pause", tick); aud.addEventListener("seeked", tick);
+  aud.addEventListener("ended", () => { if (vrec) { tick(); finished(); } });
   $("listen").addEventListener("click", () => startVoice());
   $("pplay").addEventListener("click", () => {
     if (!vrec) return;
     if (!aud.paused) return aud.pause();
+    $("pend").hidden = true;
     aud.currentTime >= vrec.e - 0.01 || aud.currentTime < vrec.s ? startVoice() : aud.play();
   });
+  $("pnextch").addEventListener("click", () => { autoNext = true; step(1); });
   $("pbar").addEventListener("click", e => {
     if (!vrec) return; const b = $("pbar").getBoundingClientRect();
     aud.currentTime = vrec.s + (vrec.e - vrec.s) * Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)); tick();
@@ -1270,10 +1345,13 @@ footer .dev { font-family: var(--font-display); color: var(--ink) }
       document.querySelectorAll(".pspeed button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
     });
   });
+  $("pvoice").value = voice;
   $("pvoice").addEventListener("change", e => {
     voice = e.target.value; vsave("sk.voice", voice);
-    if (vrec) { if (!aud.paused) startVoice(); else { stopVoice(); $("listen").hidden = !(vdata.voices[voice] && vdata.voices[voice].verses[current.id]); } }
+    if (vrec) { if (!aud.paused) startVoice(); else stopVoice(); }
   });
+  $("pon").checked = playOn;
+  $("pon").addEventListener("change", e => { playOn = e.target.checked; vsave("sk.playon", playOn ? "1" : "0"); });
 
   $("copylink").addEventListener("click", () => {
     const url = `https://samskritam.ai/#${text.slug}-${current.id}`;
