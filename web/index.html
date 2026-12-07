@@ -326,7 +326,7 @@ p.launch strong { color: var(--ink); font-weight: 600 }
 .pspeed button[aria-pressed="true"] { background: var(--indigo-soft) !important; color: var(--indigo) !important; font-weight: 600 }
 .pvoice { display: inline-flex; align-items: center; gap: 4px; font-size: .78rem; color: var(--muted) }
 .pvoice select { font-size: .78rem; padding: 3px 4px }
-.pnote { font-size: .8rem; color: var(--muted); margin: 4px 0 0 }
+.pnote { flex-basis: 100%; order: 9; font-size: .74rem; line-height: 1.45; color: var(--muted); margin: 0; padding: 2px 6px 4px }
 .pon { display: inline-flex; align-items: center; gap: 5px; font-size: .78rem; font-weight: 600; padding-left: 8px; border-left: 1px solid var(--rule) }
 .pon input { width: 15px; height: 15px; accent-color: var(--indigo); margin: 0 }
 .pprep, .pend { flex-basis: 100%; font-size: .8rem; color: var(--muted); padding: 2px 6px 4px }
@@ -461,6 +461,7 @@ footer .dev { font-family: var(--font-display); color: var(--ink) }
               <div class="pspeed" role="group" aria-label="Speed"><button type="button" data-r="1" aria-pressed="true">Normal</button><button type="button" data-r="0.75" aria-pressed="false">Slow</button></div>
               <label class="pvoice">Voice <select id="pvoice"><option value="female">Female</option><option value="male">Male</option></select></label>
               <label class="pon"><input type="checkbox" id="pon"> Play on</label>
+              <p class="pnote" id="pnote">AI voice: <a href="https://huggingface.co/77ethers/alpa" target="_blank" rel="noopener">Alpa</a> by 77ethers (Apache-2.0), built on <a href="https://github.com/n4ze3m/tiny-voca" target="_blank" rel="noopener">tiny-voca</a> by Muhammed Nazeem and trained on AI4Bharat's <a href="https://huggingface.co/datasets/ai4bharat/Rasa" target="_blank" rel="noopener">Rasa</a> recordings (CC BY 4.0), with pronunciation rules after Prathosh A P's <a href="https://github.com/prathoshap/vagdhenu" target="_blank" rel="noopener">Vāgdhenu</a>. Spoken, not chanted. Tap a word to start from it.</p>
               <div class="pprep" id="pprep" hidden><span id="pprept">Preparing the voice. It runs on your device and downloads once (about 33 MB); after that, Listen starts within a second.</span> <span class="pprepn" id="pprepn"></span><div class="pprepbar"><div id="pprepb"></div></div></div>
               <div class="pend" id="pend" hidden><span id="pendt"></span> <button type="button" id="pnextch" class="pnext">Next ▶</button></div>
             </div>
@@ -471,7 +472,6 @@ footer .dev { font-family: var(--font-display); color: var(--ink) }
           <div class="line"><div class="dev">कर्मण्येवाधिकारस्ते मा फलेषु कदाचन</div><div class="iast">karmaṇyevādhikāraste mā phaleṣu kadācana</div></div>
           <div class="line"><div class="dev">मा कर्मफलहेतुर्भूर् मा ते सङ्गो ऽस्त्वकर्मणि</div><div class="iast">mā karmaphalaheturbhūr mā te saṅgo 'stvakarmaṇi</div></div>
         </div>
-        <p class="pnote" id="pnote" hidden>Read aloud by <a href="https://huggingface.co/77ethers/alpa" target="_blank" rel="noopener">Alpa</a> (Apache-2.0), an AI voice built on <a href="https://github.com/n4ze3m/tiny-voca" target="_blank" rel="noopener">tiny-voca</a> and trained on AI4Bharat's <a href="https://huggingface.co/datasets/ai4bharat/Rasa" target="_blank" rel="noopener">Rasa</a> recordings (CC BY 4.0), with pronunciation rules after <a href="https://github.com/prathoshap/vagdhenu" target="_blank" rel="noopener">Vāgdhenu</a>. Spoken, not chanted. Tap a word to start from it.</p>
         <audio id="aud" preload="none"></audio>
         <div class="meter" id="meter">Meter: <b>anuṣṭubh</b> (pathyā). <span style="color:var(--turmeric)">ऽ</span> guru, <span style="color:var(--turmeric)">।</span> laghu.</div>
         <div class="trans" id="trans"></div>
@@ -1258,14 +1258,14 @@ footer .dev { font-family: var(--font-display); color: var(--ink) }
   }
   function stopVoice() {
     cancelAnimationFrame(raf); aud.pause(); vrec = null; vseq++;
-    $("player").hidden = true; $("pnote").hidden = true; $("pprep").hidden = true; $("pend").hidden = true; $("listen").hidden = false;
+    $("player").hidden = true; $("pprep").hidden = true; $("pend").hidden = true; $("listen").hidden = false;
     $("lines").classList.remove("playing");
     document.querySelectorAll("#lines .tk.say, #lines .tk.said").forEach(e => e.classList.remove("say", "said"));
   }
   async function startVoice(at) {
     const v = current, seq = ++vseq;
-    $("listen").hidden = true; $("player").hidden = false; $("pnote").hidden = false; $("pend").hidden = true;
-    $("pplay").innerHTML = PLAY; $("pplay").disabled = true; $("ptime").textContent = "0:00 / 0:00"; $("pfill").style.width = "0";
+    $("listen").hidden = true; $("player").hidden = false; $("pend").hidden = true;
+    $("pplay").innerHTML = PLAY; $("pplay").dataset.icon = "play"; $("pplay").disabled = true; $("ptime").textContent = "0:00 / 0:00"; $("pfill").style.width = "0";
     await vready;
     if (seq !== vseq) return;
     if (!recorded(v)) {
@@ -1315,7 +1315,8 @@ footer .dev { font-family: var(--font-display); color: var(--ink) }
     $("pfill").style.width = `${(100 * pos / len).toFixed(1)}%`;
     $("pbar").setAttribute("aria-valuenow", Math.round(100 * pos / len));
     $("ptime").textContent = `${mmss(pos)} / ${mmss(len)}`;
-    $("pplay").innerHTML = aud.paused ? PLAY : PAUSE;
+    const icon = aud.paused ? "play" : "pause";
+    if ($("pplay").dataset.icon !== icon) { $("pplay").innerHTML = aud.paused ? PLAY : PAUSE; $("pplay").dataset.icon = icon; }
     $("pplay").setAttribute("aria-label", aud.paused ? (done ? "Play again" : "Play") : "Pause");
     if (!aud.paused) raf = requestAnimationFrame(tick);
   }
