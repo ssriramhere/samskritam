@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Voice test: Rāmāyaṇa in the browser</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;600&family=Tiro+Devanagari+Sanskrit&display=swap">
+<style>
+:root { --paper: #fbfaf5; --ink: #171a2c; --muted: #5a5f78; --rule: #d9dbe5; --indigo: #333f99; --soft: #e6e8f6; --turmeric: #b07800; --bad: #b3261e }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #0f1120; --ink: #e8e9f2; --muted: #a2a7bf; --rule: #2b2f48; --indigo: #9ea8ff; --soft: #23284a; --turmeric: #f0b840; --bad: #ff8a80 } }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 Hind, system-ui, sans-serif }
+main { max-width: 820px; margin: 0 auto; padding: 20px 16px 60px }
+h1 { font-size: 1.4rem; margin: 0 0 4px }
+.mut { color: var(--muted); font-size: .9rem }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0; position: sticky; top: 0; background: var(--paper); padding: 8px 0; border-bottom: 1px solid var(--rule); z-index: 1 }
+select, input, button { font: inherit; font-size: .95rem; min-height: 40px; border: 1px solid var(--rule); border-radius: 8px; background: transparent; color: var(--ink); padding: 0 10px }
+input { width: 5em }
+button.go { border-color: var(--indigo); color: var(--indigo); font-weight: 600 }
+button:disabled { opacity: .5 }
+#status { font-size: .9rem; color: var(--muted); min-height: 1.5em }
+#status.bad { color: var(--bad) }
+.v { padding: 10px 8px; border-radius: 8px; cursor: pointer; display: grid; grid-template-columns: 4.5em 1fr; gap: 8px }
+.v:hover { background: var(--soft) }
+.v .id { font-family: ui-monospace, monospace; font-size: .8rem; color: var(--muted); padding-top: 6px }
+.v .st { font-size: .75rem; color: var(--muted); grid-column: 2 }
+.dev { font-family: "Tiro Devanagari Sanskrit", serif; font-size: 1.3rem; line-height: 1.6 }
+.playing .w { color: var(--muted) }
+.playing .w.said { color: var(--ink) }
+.playing .w.say { color: var(--ink); background: color-mix(in srgb, var(--turmeric) 24%, transparent); box-shadow: inset 0 -3px 0 var(--turmeric); border-radius: 5px }
+table { border-collapse: collapse; font-size: .9rem; margin-top: 8px }
+td { padding: 2px 12px 2px 0 }
+</style>
+</head>
+<body>
+<main>
+  <h1>Voice test: the Rāmāyaṇa read in your browser</h1>
+  <p class="mut">Nothing here is recorded ahead of time. The first visit downloads Alpa (23 MB), ONNX Runtime and Pyodide, which runs Alpa's own text reader; after that the browser keeps them. Each verse is then spoken on this device, the next one while the current one plays. Not linked from the site.</p>
+  <div class="bar">
+    <label>Kāṇḍa <select id="k"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
+    <label>Sarga <input id="s" type="number" min="1" value="1" inputmode="numeric"></label>
+    <button id="load" type="button">Show</button>
+    <label>Voice <select id="voice"><option value="0">Female</option><option value="1">Male</option></select></label>
+    <button id="play" class="go" type="button" disabled>▶ Play sarga</button>
+    <button id="stop" type="button" disabled>Stop</button>
+  </div>
+  <div id="status">Loading…</div>
+  <table id="stats" hidden><tbody>
+    <tr><td>Setup (downloads, start-up)</td><td id="tSetup"></td></tr>
+    <tr><td>Verses spoken</td><td id="tN">0</td></tr>
+    <tr><td>Speech made</td><td id="tAudio">0 s</td></tr>
+    <tr><td>Time to make it</td><td id="tWork">0 s</td></tr>
+    <tr><td>Speed</td><td id="tRate"></td></tr>
+    <tr><td>Wait before the first verse</td><td id="tFirst"></td></tr>
+  </tbody></table>
+  <div id="verses"></div>
+  <p class="mut">Read aloud by <a href="https://huggingface.co/77ethers/alpa">Alpa</a> (Apache-2.0), built on <a href="https://github.com/n4ze3m/tiny-voca">tiny-voca</a> and trained on AI4Bharat's <a href="https://huggingface.co/datasets/ai4bharat/Rasa">Rasa</a> recordings (CC BY 4.0). Text: Digital Corpus of Sanskrit (Oliver Hellwig), CC BY 4.0.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.wasm.min.js"></script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+(async () => {
+  const HF = "https://huggingface.co/77ethers/alpa/resolve/main/";
+  const $ = id => document.getElementById(id), status = (t, bad) => { $("status").textContent = t; $("status").className = bad ? "bad" : ""; };
+  let py, session, cfg, verses = [], run = 0, ctx;
+  const t0 = performance.now();
+  try {
+    status("Downloading Pyodide and Alpa's text reader…");
+    py = await loadPyodide();
+    const text = await (await fetch(HF + "alpa/text.py")).text();
+    py.FS.mkdirTree("/home/pyodide/alpa");
+    py.FS.writeFile("/home/pyodide/alpa/__init__.py", "");
+    py.FS.writeFile("/home/pyodide/alpa/text.py", text);
+    py.runPython(`
+import sys, json
+sys.path.insert(0, "/home/pyodide")
+from alpa import text as T
+PH = set(T.PHONES) | {T.UNK}
+def prep(words):
+    p = T.phonemize(" ".join(w + e for w, e in words))
+    spoken = [i for i, (w, e) in enumerate(words) if any(s in PH for s in T.phonemize(w).symbols)]
+    return json.dumps({"ids": p.ids, "weight": p.weight, "phone": [s in PH for s in p.symbols], "spoken": spoken})
+`);
+    status("Downloading the voice model (23 MB)…");
+    cfg = await (await fetch(HF + "onnx/alpa-v0.2.json")).json();
+    const fp = py.runPython("T.frontend_fingerprint()");
+    if (fp !== cfg.frontend_fingerprint) throw new Error("Alpa's text reader and model don't match");
+    ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
+    ort.env.wasm.numThreads = 1;
+    session = await ort.InferenceSession.create(HF + "onnx/alpa-v0.2.onnx", { executionProviders: ["wasm"] });
+    $("tSetup").textContent = `${((performance.now() - t0) / 1000).toFixed(1)} s`;
+    $("stats").hidden = false;
+    status("Ready. Choose a sarga, then Play sarga, or tap a verse to start there.");
+    $("play").disabled = false;
+  } catch (e) { status("Could not start: " + e.message, true); return; }
+
+  async function show() {
+    stop();
+    const k = $("k").value, s = $("s").value;
+    try {
+      const d = await (await fetch(`data/ramayana/${k}.${s}.json`)).json();
+      verses = d.verses;
+    } catch (e) { status(`No sarga ${k}.${s}.`, true); verses = []; }
+    $("verses").innerHTML = verses.map((v, i) => `<div class="v" data-i="${i}"><span class="id">${v.id}</span><div class="dev">${
+      verse(v).map((w, j) => `<span class="w" data-j="${j}">${w[0]}</span>`).join(" ")
+    }</div><span class="st"></span></div>`).join("");
+    if (verses.length) status(`${verses.length} verses. Play sarga, or tap a verse.`);
+  }
+  // The verse as printed, word by word, with a comma at each pāda break and a daṇḍa at each half's end.
+  function verse(v) {
+    const out = [];
+    v.dev.forEach((line, li) => {
+      const ws = v.lt && v.lt[li] ? v.lt[li].map(t => t[1]) : line.split(/\s+/);
+      const pb = new Set(v.lt && v.pb && v.pb[li] || []);
+      ws.forEach((w, j) => out.push([w, li === v.dev.length - 1 && j === ws.length - 1 ? "॥" : j === ws.length - 1 ? "।" : pb.has(j) ? "," : ""]));
+    });
+    return out;
+  }
+  async function speak(v) {
+    const words = verse(v), t = performance.now();
+    const p = JSON.parse(py.globals.get("prep")(py.toPy(words)));
+    const i64 = a => new ort.Tensor("int64", BigInt64Array.from(a.map(BigInt)), [1, a.length]);
+    const one = x => new ort.Tensor("float32", Float32Array.from([x]), [1]);
+    const out = await session.run({ tokens: i64(p.ids), weight: i64(p.weight), voice: new ort.Tensor("int64", BigInt64Array.from([BigInt($("voice").value)]), [1]),
+      speed: one(1), pitch_shift: one(0), pitch_range: one(1) });
+    const audio = out.audio.data, dur = out.durations.data, sec = cfg.hop / cfg.sample_rate;
+    const spans = []; let at = 0, prev = false;
+    p.phone.forEach((ph, i) => { const n = Number(dur[i]) * sec; if (ph) { if (!prev) spans.push([at, at]); spans[spans.length - 1][1] = at + n; } at += n; prev = ph; });
+    const times = spans.length === p.spoken.length ? p.spoken.map((j, i) => [j, ...spans[i]]) : [];
+    return { audio, times, work: (performance.now() - t) / 1000, len: audio.length / cfg.sample_rate };
+  }
+  let made = 0, worked = 0, n = 0, firstWait = null;
+  function playBuf(r, el, token) {
+    return new Promise(res => {
+      ctx = ctx || new AudioContext({ sampleRate: cfg.sample_rate });
+      const b = ctx.createBuffer(1, r.audio.length, cfg.sample_rate); b.copyToChannel(r.audio, 0);
+      const src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination);
+      const start = ctx.currentTime + 0.05; src.start(start);
+      const ws = el.querySelectorAll(".w"); el.classList.add("playing"); el.scrollIntoView({ block: "center", behavior: "smooth" });
+      const tick = () => {
+        if (token !== run) { src.stop(); return res(); }
+        const t = ctx.currentTime - start, now = r.times.filter(w => w[1] <= t).pop();
+        ws.forEach((w, j) => { const x = r.times.find(q => q[0] === j); w.classList.toggle("say", !!now && now[0] === j && t < r.len); w.classList.toggle("said", !!x && (x[2] <= t || t >= r.len) && !(now && now[0] === j && t < r.len)); });
+        if (t < r.len + 0.3) requestAnimationFrame(tick); else res();
+      };
+      tick();
+    });
+  }
+  async function playFrom(i) {
+    const token = ++run; $("stop").disabled = false;
+    const t = performance.now(); let next = speak(verses[i]);
+    for (; i < verses.length && token === run; i++) {
+      const r = await next;
+      if (token !== run) break;
+      if (firstWait === null) { firstWait = (performance.now() - t) / 1000; $("tFirst").textContent = `${firstWait.toFixed(2)} s`; }
+      made += r.len; worked += r.work; n++;
+      $("tN").textContent = n; $("tAudio").textContent = `${made.toFixed(1)} s`; $("tWork").textContent = `${worked.toFixed(1)} s`;
+      $("tRate").textContent = `${(made / worked).toFixed(1)}× faster than real time`;
+      const el = document.querySelector(`.v[data-i="${i}"]`);
+      el.querySelector(".st").textContent = `made in ${r.work.toFixed(2)} s for ${r.len.toFixed(1)} s of speech` + (r.times.length ? "" : ", no word times");
+      if (i + 1 < verses.length) next = speak(verses[i + 1]);
+      status(`Playing ${verses[i].id}`);
+      await playBuf(r, el, token);
+      el.classList.remove("playing");
+    }
+    if (token === run) { status("Done."); $("stop").disabled = true; }
+  }
+  function stop() { run++; $("stop").disabled = true; document.querySelectorAll(".v.playing").forEach(e => e.classList.remove("playing")); }
+  $("load").onclick = show;
+  $("play").onclick = () => verses.length && playFrom(0);
+  $("stop").onclick = () => { stop(); status("Stopped."); };
+  $("voice").onchange = () => { firstWait = null; };
+  $("verses").onclick = e => { const v = e.target.closest(".v"); if (v && !$("play").disabled) { stop(); playFrom(+v.dataset.i); } };
+  show();
+})();
+</script>
+</body>
+</html>
