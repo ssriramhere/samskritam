@@ -14,7 +14,7 @@ scripts/upload_voice.mjs, which also writes web/data/audio.json; the site shows
 Listen only for verses whose chapter has a -voice.json and once audio.json is
 there.
 
-Alpa (huggingface.co/77ethers/alpa, Apache-2.0) is downloaded on the first run
+Alpa by Ekansh Srivastva (alpa.blog, huggingface.co/77ethers/alpa, Apache-2.0) is downloaded on the first run
 to data/voice/alpa/: the ONNX model and its text reader (alpa/text.py), which
 turns Devanagari into the model's phonemes. The model also returns how many
 frames each phoneme lasts, and those give the word times: nothing is guessed.

@@ -1,9 +1,7 @@
 // Alpa in the browser: Sanskrit speech made on the reader's device.
 //
-// Alpa (huggingface.co/77ethers/alpa, Apache-2.0) is a small Sanskrit text-to-speech
-// model by 77ethers, built on tiny-voca (Muhammed Nazeem, Apache-2.0) and trained on
-// AI4Bharat's Rasa recordings (CC BY 4.0); its pronunciation rules follow Vāgdhenu
-// (Prathosh A P). `phonemize` below is a JavaScript port of Alpa's text reader,
+// Alpa (alpa.blog, huggingface.co/77ethers/alpa) is a small Sanskrit text-to-speech
+// model by Ekansh Srivastva, Apache-2.0. `phonemize` below is a JavaScript port of Alpa's text reader,
 // alpa/text.py (front end version 2), for Devanagari text: it gives the same symbols,
 // ids and syllable weights as the Python, which scripts/check_alpa_js.mjs confirms
 // over every verse in the Library. `Alpa.speak` runs the ONNX model with ONNX Runtime
