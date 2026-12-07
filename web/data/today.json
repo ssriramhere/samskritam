@@ -346,6 +346,21 @@
         "#Birds"
       ],
       "reel": "/reels/meghaduta-1.23.mp4"
+    },
+    "1.24": {
+      "hook": "The yakṣa already sees the delay: on every hill, peacocks with tear-filled eyes will cry out their welcome to the cloud.",
+      "word": {
+        "dev": "केका",
+        "iast": "kekā",
+        "say": "Kay kaa",
+        "en": "the peacock's cry",
+        "note": "Kekā is the peacock's call. Poets hear it at the first rains, as if the birds were greeting the cloud."
+      },
+      "tags": [
+        "#Peacock",
+        "#Monsoon"
+      ],
+      "reel": "/reels/meghaduta-1.24.mp4"
     }
   },
   "heading": "Sanskrit Verses for Today",

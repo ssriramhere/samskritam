@@ -82,7 +82,7 @@ def verse_text(v):
     return words
 
 
-def speak(sess, cfg, atext, words, voice):
+def speak(sess, cfg, atext, words, voice, speed=1.0):
     """Audio and [key, start, end] for each word that has a key, in seconds."""
     text = " ".join(w + e for _, w, e in words)
     p = atext.phonemize(text)
@@ -90,7 +90,7 @@ def speak(sess, cfg, atext, words, voice):
         raise ValueError("too long")
     audio, frames = sess.run(None, {
         "tokens": np.array([p.ids], np.int64), "weight": np.array([p.weight], np.int64),
-        "voice": np.array([cfg["voices"].index(voice)], np.int64), "speed": np.array([1.0], np.float32),
+        "voice": np.array([cfg["voices"].index(voice)], np.int64), "speed": np.array([speed], np.float32),
         "pitch_shift": np.array([0.0], np.float32), "pitch_range": np.array([1.0], np.float32)})
     audio, frames = audio[0], frames[0]
     sec = cfg["hop"] / cfg["sample_rate"]

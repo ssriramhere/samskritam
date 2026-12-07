@@ -1,11 +1,15 @@
 """Make the Verse for Today reel for one verse of the text in web/data/today.json.
 
     python reels/make_reel.py 1.2            # writes web/reels/meghaduta-1.2.mp4 and .jpg
+    python reels/make_reel.py 1.2 --recite   # also reads the verse aloud with Alpa (female voice)
+    python reels/make_reel.py 1.2 --recite male
 
 It reads the verse, its meter scan and translation from the site's data, and the
 day's hook and word from web/data/today.json (both must be there). Narration is
 an open-source voice (Kokoro, Apache-2.0) run locally; the music bed is a
-synthesized drone until a real chant is available. Setup, once:
+synthesized drone until a real chant is available. With --recite the verse itself
+is read aloud, pāda by pāda, by Alpa (Ekansh Srivastva, Apache-2.0; set up by
+pipeline/voice.py), and each word lights up as it is spoken. Setup, once:
 
     cd reels && npm install          # fonts
     pip install kokoro-onnx soundfile numpy
@@ -26,6 +30,7 @@ ROOT = os.path.dirname(HERE)
 WEB = os.path.join(ROOT, "web")
 VOICE = os.environ.get("REEL_VOICE", "af_heart")
 PADA_S = 4.0  # seconds per pāda in the verse scene
+RECITE_SPEED = 0.85  # Alpa a little slower than it speaks, so the verse can be followed
 
 
 def syllables(word: str) -> int:
@@ -102,8 +107,28 @@ def padas_of(v):
     return padas
 
 
+def recite(padas, voice):
+    """Alpa reading each pāda: its audio, and where each word starts and ends in it."""
+    sys.path.insert(0, os.path.join(ROOT, "pipeline"))
+    import voice as alpa
+    sess, cfg, atext = alpa.load()
+    out = []
+    for k, p in enumerate(padas):
+        end = "॥" if k == len(padas) - 1 else "।" if k % 2 else ","
+        words = [(str(j), w, end if j == len(p["d"]) - 1 else "") for j, w in enumerate(p["d"])]
+        audio, times = alpa.speak(sess, cfg, atext, words, voice, speed=RECITE_SPEED)
+        t = {int(j): (s, e) for j, s, e in times}
+        out.append((audio, [list(t.get(j, (None, None))) for j in range(len(p["d"]))]))
+    return out
+
+
 def main():
-    vid = sys.argv[1]
+    args = sys.argv[1:]
+    vid = args[0]
+    voice = None
+    if "--recite" in args:
+        i = args.index("--recite")
+        voice = args[i + 1] if i + 1 < len(args) and args[i + 1] in ("female", "male") else "female"
     cfg = json.load(open(os.path.join(WEB, "data/today.json"), encoding="utf-8"))
     slug = cfg["text"]
     day = cfg["days"].get(vid) or sys.exit(f"web/data/today.json has no entry for {vid}: add its hook and word first")
@@ -140,9 +165,17 @@ def main():
     # Timeline (seconds)
     s1 = [0, max(4.0, dur["hook"] + 1.4)]
     a2 = s1[1]
-    for k, p in enumerate(padas):
-        p["start"], p["dur"] = a2 + 0.8 + k * PADA_S, PADA_S
-    s2 = [a2, a2 + 0.8 + len(padas) * PADA_S + 0.8]
+    spoken = recite(padas, voice) if voice else None
+    if spoken:   # each pāda lasts as long as Alpa takes to say it, with a breath after
+        at = a2 + 0.8
+        for k, (p, (au, wt)) in enumerate(zip(padas, spoken)):
+            p["start"], p["dur"], p["wt"] = at, len(au) / 24000, wt
+            at += p["dur"] + (0.75 if k % 2 else 0.4)
+        s2 = [a2, at + 0.6]
+    else:
+        for k, p in enumerate(padas):
+            p["start"], p["dur"] = a2 + 0.8 + k * PADA_S, PADA_S
+        s2 = [a2, a2 + 0.8 + len(padas) * PADA_S + 0.8]
     at1 = s2[1] + 0.4
     at2 = at1 + dur["t1"] + 0.5
     s3 = [s2[1], (at2 + dur["t2"] if t2 else at1 + dur["t1"]) + 1.0]
@@ -155,7 +188,7 @@ def main():
     data = {"day": n, "total": len(order), "ref": f"{cfg['title']} {vid}", "byline": f"Kālidāsa, {cfg['title']} {vid}",
             "hook": day["hook"], "meter": (v.get("m") or ["", None])[0] or "", "padas": padas,
             "tcredit": tcredit, "t1": {"text": t1, "at": at1, "dur": dur["t1"]}, "t2": {"text": t2, "at": at2, "dur": dur.get("t2", 0)},
-            "word": w, "endlink": f"samskritam.ai/#{slug}-{vid}",
+            "word": w, "endlink": f"samskritam.ai/#{slug}-{vid}", "voice": "Alpa by Ekansh Srivastva (AI)" if spoken else "",
             "scenes": {"s1": s1, "s2": s2, "s3": s3, "s4": s4, "s5": s5}, "total_s": total}
     with open(os.path.join(HERE, "data.js"), "w", encoding="utf-8") as f:
         f.write("window.DATA = " + json.dumps(data, ensure_ascii=False) + ";")
@@ -179,6 +212,12 @@ def main():
     fd = int(sr * 1.5)
     bed[:fd] *= np.linspace(0, 1, fd)
     bed[-fd:] *= np.linspace(1, 0, fd)
+    if spoken:   # the verse over a quieter bed
+        for p, (au, _) in zip(padas, spoken):
+            i = int(p["start"] * sr)
+            bed[i - int(0.5 * sr):i + len(au) + int(0.5 * sr)] *= 0.45
+            seg = au[:len(bed) - i]
+            bed[i:i + len(seg)] += seg * 0.95
     for key, at in [("hook", 0.4), ("t1", at1), ("t2", at2), ("word", atw), ("end", ate)]:
         if key in audio:
             i = int(at * sr)

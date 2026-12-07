@@ -35,9 +35,9 @@ html,body{margin:0;background:#0f1120}
 </div>
 
 <div class="scene" id="s2">
-  <div class="top"><span class="ref"></span><span style="color:#f0b840">♪ chant</span></div>
+  <div class="top"><span class="ref"></span><span id="vlabel" style="color:#f0b840">♪ chant</span></div>
   <div id="padas" style="position:absolute;left:72px;right:60px;top:300px;display:flex;flex-direction:column;gap:64px"></div>
-  <div id="meterline" style="position:absolute;left:72px;right:72px;top:1560px;font-size:36px;color:#a2a7bf;line-height:1.45"></div>
+  <div id="meterline" style="position:absolute;left:72px;right:72px;top:1560px;font-size:36px;color:#a2a7bf;line-height:1.45;white-space:pre-line"></div>
 </div>
 
 <div class="scene" id="s3">
@@ -81,17 +81,23 @@ $('eyebrow').textContent=`Sanskrit Verses for Today · Day ${D.day} of ${D.total
 $('hook').innerHTML=D.hook.split('\n').map(l=>l.replace(/[&<>]/g,'')).join('<br>');
 $('byline').textContent=D.byline;
 document.querySelectorAll('.ref').forEach(e=>e.textContent=D.ref);
-$('meterline').textContent=`ऽ long · । short: the ${D.meter} meter`;
+$('meterline').textContent=`ऽ long · । short: the ${D.meter} meter`+(D.voice?`\nVoice: ${D.voice}`:'');
 $('tcredit').textContent=D.tcredit; $('t1').textContent=D.t1.text; $('t2').textContent=D.t2.text;
 $('t1').style.fontSize=(D.t1.text.length>150?58:66)+'px'; $('t2').style.fontSize=(D.t2.text.length>150?50:56)+'px';
 $('wdev').textContent=D.word.dev; $('wiast').textContent=D.word.iast; $('wen').textContent=`“${D.word.en}”`; $('wnote').textContent=D.word.note||'';
 $('endlink').textContent=D.endlink;
+if(D.voice)$('vlabel').textContent='♪ read aloud';
 $('padas').innerHTML=D.padas.map((p,k)=>`<div class="pada"><div class="dev" id="d${k}" style="font-size:${p.big?50:56}px;line-height:1.45"></div><div class="dev mk" id="m${k}" style="font-size:40px;letter-spacing:.2em"></div><div class="it" id="i${k}" style="font-size:${p.big?32:36}px;color:#a2a7bf"></div></div>`).join('');
 const T=D.scenes;
-function st(k,t){const p=D.padas[k],units=[...p.m].map(c=>c=='G'?2:1),tot=units.reduce((a,b)=>a+b,0);
+function st(k,t){const p=D.padas[k];if(p.wt)return spoken(p,t-p.start);const units=[...p.m].map(c=>c=='G'?2:1),tot=units.reduce((a,b)=>a+b,0);
  let u=(t-p.start)/p.dur*tot,syl=0;if(u<0)return{syl:-1,word:-1};for(;syl<units.length&&u>=units[syl];syl++)u-=units[syl];
  if(syl>=units.length)return{syl:99,word:99};const w=Math.floor(syl/units.length*p.n.reduce((a,b)=>a+b,0));
  let acc=0,j=0;for(;j<p.n.length;j++){if(w<acc+p.n[j])break;acc+=p.n[j];}return{syl,word:Math.min(j,p.n.length-1)};}
+// With a recitation (make_reel.py --recite), the words light up at the times the voice says them.
+function spoken(p,tt){if(tt<0)return{syl:-1,word:-1};if(tt>=p.dur)return{syl:99,word:99};
+ let j=0;for(let x=0;x<p.wt.length;x++)if(p.wt[x][0]!=null&&p.wt[x][0]<=tt)j=x;
+ const [s,e]=p.wt[j],before=p.n.slice(0,j).reduce((a,b)=>a+b,0),f=s==null||e<=s?0:Math.min(.999,Math.max(0,(tt-s)/(e-s)));
+ return{syl:Math.min(p.m.length-1,before+Math.floor(f*p.n[j])),word:j};}
 function draw(k,t){const p=D.padas[k],s=st(k,t),cls=j=>j<s.word?'w done':j==s.word?'w on':'w todo';
  $('d'+k).innerHTML=p.d.map((w,j)=>`<span class="${cls(j)}">${w}</span>`).join(' ');
  $('i'+k).innerHTML=p.i.map((w,j)=>`<span style="color:${j==s.word?'#f0b840':'#a2a7bf'}">${w}</span>`).join(' ');
