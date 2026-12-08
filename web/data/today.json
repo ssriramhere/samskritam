@@ -361,6 +361,51 @@
         "#Monsoon"
       ],
       "reel": "/reels/meghaduta-1.24.mp4"
+    },
+    "1.25": {
+      "hook": "As the cloud draws near, the Daśārṇa country changes: ketaka hedges turn pale, crows build their nests, the jambū groves darken with fruit.",
+      "word": {
+        "dev": "हंस",
+        "iast": "haṃsa",
+        "say": "Hum sa",
+        "en": "the wild goose",
+        "note": "The haṃsas stay only a few days: when the rains come, they fly north to Lake Mānasa."
+      },
+      "tags": [
+        "#Monsoon",
+        "#Nature"
+      ],
+      "reel": "/reels/meghaduta-1.25.mp4"
+    },
+    "1.26": {
+      "hook": "At Vidiśā the cloud will drink the Vetravatī's sweet water, as a lover sips from a face with knitted brows.",
+      "word": {
+        "dev": "वेत्रवती",
+        "iast": "vetravatī",
+        "say": "Vay tra va tee",
+        "en": "the Vetravatī river",
+        "note": "The Vetravatī is today's Betwa, and Vidiśā on its banks is modern Vidisha in Madhya Pradesh."
+      },
+      "tags": [
+        "#Rivers",
+        "#India"
+      ],
+      "reel": "/reels/meghaduta-1.26.mp4"
+    },
+    "1.27": {
+      "hook": "Rest on Nīcais hill, says the yakṣa: its kadamba trees, in full bloom, seem to bristle with delight at the cloud's touch.",
+      "word": {
+        "dev": "कदम्ब",
+        "iast": "kadamba",
+        "say": "Ka dum ba",
+        "en": "the kadamba tree",
+        "note": "The kadamba blooms with the rains. Its round, bristly flowers are the poets' picture of hair standing on end with joy."
+      },
+      "tags": [
+        "#Trees",
+        "#Monsoon"
+      ],
+      "reel": "/reels/meghaduta-1.27.mp4"
     }
   },
   "heading": "Sanskrit Verses for Today",
