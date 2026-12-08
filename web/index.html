@@ -329,7 +329,7 @@ p.launch strong { color: var(--ink); font-weight: 600 }
 .pnote { flex-basis: 100%; order: 9; font-size: .74rem; line-height: 1.45; color: var(--muted); margin: 0; padding: 2px 6px 4px }
 .chantb { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem !important; font-weight: 600; color: var(--turmeric) !important; border-color: var(--turmeric) !important; border-radius: 999px !important }
 .chantb[hidden], .cbox[hidden], .cplayer[hidden] { display: none }
-.cplayer { border-color: var(--turmeric) }
+.player.cplayer { border-color: var(--turmeric) }
 .cplayer .pbtn { background: var(--turmeric) !important }
 .cplayer .pbar > div { background: var(--turmeric) }
 .cstop { font-size: .78rem !important; padding: 3px 10px !important; border-radius: 999px !important }
@@ -639,6 +639,8 @@ footer .dev { font-family: var(--font-display); color: var(--ink) }
       <div class="credits">
         <p>Word analyses: the <a href="https://github.com/OliverHellwig/sanskrit" target="_blank" rel="noopener">Digital Corpus of Sanskrit</a> by Oliver Hellwig, licensed CC BY 4.0. Its Gītā follows the critical edition of the Mahābhārata; verse numbers here use the common numbering, which differs in chapter 13. Meghadūta verses are numbered as in the corpus, counted separately in the Pūrvamegha and Uttaramegha.</p>
         <p>Grammar engine: <a href="https://github.com/ambuda-org/vidyut" target="_blank" rel="noopener">Vidyut</a> from the Ambuda project, which implements more than 2,000 rules of the Aṣṭādhyāyī.</p>
+        <p>Voice: <a href="https://alpa.blog/" target="_blank" rel="noopener">Alpa</a> by <a href="https://huggingface.co/77ethers" target="_blank" rel="noopener">Ekansh Srivastva</a>, Apache-2.0, an open Sanskrit text-to-speech model. Listen plays recordings made with it for the shorter texts, and runs it on your device for the rest.</p>
+        <p>Chant: <a href="https://huggingface.co/prathoshap/vagdhenu" target="_blank" rel="noopener">Vāgdhenu</a> by Prathosh A P (IISc), Apache-2.0, which chants a verse in its meter, in the <a href="https://h3manth.com/ai/sanskrit-tts/" target="_blank" rel="noopener">in-browser version</a> by Hemanth HM (<a href="https://huggingface.co/gnumanth/sanskrit-tts-onnx" target="_blank" rel="noopener">weights</a>, MIT). It runs on your computer.</p>
       </div>
     </section>
   </main>
