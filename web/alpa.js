@@ -143,7 +143,7 @@
   const MODEL = `https://huggingface.co/77ethers/alpa/resolve/${REV}/onnx/alpa-v0.2.onnx`;
   const ORT = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
   const SR = 24000, HOP = 256, VOICES = ["female", "male"], MODEL_MB = 23;
-  let ready = null, session = null, busy = Promise.resolve();
+  let ready = null, session = null, busy = Promise.resolve(), O = null;   // O: the ONNX Runtime this voice runs on
 
   function script(src) {
     return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("could not load " + src)); document.head.appendChild(s); });
@@ -163,10 +163,12 @@
   async function isCached() { try { return !!(await (await caches.open("alpa-" + REV.slice(0, 8))).match(MODEL)); } catch (e) { return false; } }
   function load(progress) {
     return ready || (ready = (async () => {
-      if (!root.ort) await script(ORT + "ort.wasm.min.js");
-      root.ort.env.wasm.wasmPaths = ORT;
-      root.ort.env.wasm.numThreads = 1;
-      session = await root.ort.InferenceSession.create(await modelBytes(progress), { executionProviders: ["wasm"] });
+      // Use a runtime already on the page (Chant loads ONNX Runtime 1.23 with WebGPU), else load our own;
+      // the one used is kept, so a runtime loaded later for Chant can't pull the session out from under us.
+      if (!root.ort) { await script(ORT + "ort.wasm.min.js"); root.ort.env.wasm.wasmPaths = ORT; }
+      O = root.ort;
+      O.env.wasm.numThreads = 1;
+      session = await O.InferenceSession.create(await modelBytes(progress), { executionProviders: ["wasm"] });
     })().catch(e => { ready = null; throw e; }));
   }
 
@@ -177,7 +179,7 @@
       await load();
       const p = phonemize(words.map(([w, e]) => w + e).join(" "));
       const spoken = []; words.forEach(([w], i) => { try { if (phonemize(w).symbols.some(isPhone)) spoken.push(i); } catch (e) {} });
-      const ort = root.ort, i64 = a => new ort.Tensor("int64", BigInt64Array.from(a.map(BigInt)), [1, a.length]), one = x => new ort.Tensor("float32", Float32Array.from([x]), [1]);
+      const ort = O, i64 = a => new ort.Tensor("int64", BigInt64Array.from(a.map(BigInt)), [1, a.length]), one = x => new ort.Tensor("float32", Float32Array.from([x]), [1]);
       const out = await session.run({ tokens: i64(p.ids), weight: i64(p.weight), voice: new ort.Tensor("int64", BigInt64Array.from([BigInt(Math.max(0, VOICES.indexOf(voice)))]), [1]),
         speed: one(1), pitch_shift: one(0), pitch_range: one(1) });
       const audio = out.audio.data, dur = out.durations.data, sec = HOP / SR, spans = [];

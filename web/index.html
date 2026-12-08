@@ -327,6 +327,22 @@ p.launch strong { color: var(--ink); font-weight: 600 }
 .pvoice { display: inline-flex; align-items: center; gap: 4px; font-size: .78rem; color: var(--muted) }
 .pvoice select { font-size: .78rem; padding: 3px 4px }
 .pnote { flex-basis: 100%; order: 9; font-size: .74rem; line-height: 1.45; color: var(--muted); margin: 0; padding: 2px 6px 4px }
+.chantb { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem !important; font-weight: 600; color: var(--turmeric) !important; border-color: var(--turmeric) !important; border-radius: 999px !important }
+.chantb[hidden], .cbox[hidden], .cplayer[hidden] { display: none }
+.cplayer { border-color: var(--turmeric) }
+.cplayer .pbtn { background: var(--turmeric) !important }
+.cplayer .pbar > div { background: var(--turmeric) }
+.cstop { font-size: .78rem !important; padding: 3px 10px !important; border-radius: 999px !important }
+.cbox { flex-basis: 100%; border: 1px solid var(--turmeric); border-radius: 14px; padding: 10px 14px; font-size: .85rem; color: var(--muted) }
+.cbox .cq { margin: 0 0 4px; font-weight: 600; color: var(--ink); font-size: .95rem }
+.cbox .cn { margin: 0 0 8px }
+.cbox .cbtns { display: flex; gap: 8px; flex-wrap: wrap }
+.cbox .cgo { background: var(--turmeric) !important; color: var(--paper) !important; border: 0 !important; border-radius: 999px !important; font-weight: 600 }
+.cbox #cno { border-radius: 999px !important }
+.cbox .pprepbar > div { background: var(--turmeric) }
+#lines .line { transition: background-color .2s }
+#lines.chantmode .line { color: color-mix(in srgb, var(--muted) 62%, var(--paper)) }
+#lines.chantmode .line.chanting { color: var(--ink); background: color-mix(in srgb, var(--turmeric) 16%, transparent); box-shadow: inset 3px 0 0 var(--turmeric); border-radius: 8px }
 .pon { display: inline-flex; align-items: center; gap: 5px; font-size: .78rem; font-weight: 600; padding-left: 8px; border-left: 1px solid var(--rule) }
 .pon input { width: 15px; height: 15px; accent-color: var(--indigo); margin: 0 }
 .pprep, .pend { flex-basis: 100%; font-size: .8rem; color: var(--muted); padding: 2px 6px 4px }
@@ -454,6 +470,21 @@ footer .dev { font-family: var(--font-display); color: var(--ink) }
             <button id="next" type="button" aria-label="Next verse">→</button>
             <button id="copylink" type="button" class="copy" aria-label="Copy a link to this verse">Copy link</button>
             <button id="listen" type="button" class="listen" hidden><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"></path></svg> Listen</button>
+            <button id="chant" type="button" class="chantb" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg> Chant</button>
+            <div id="cask" class="cbox" hidden>
+              <p class="cq">Chanting needs a one-time download of about 240 MB.</p>
+              <p class="cn">The chant is made on your computer by Vāgdhenu, so the verse never leaves it. The download is kept for later; after it, a verse is chanted in a few seconds. Best on Wi-Fi.</p>
+              <div class="cbtns"><button type="button" id="cyes" class="cgo">Download and chant</button> <button type="button" id="cno">Not now</button></div>
+            </div>
+            <div id="cprep" class="cbox" hidden><span id="cprept">Preparing the chant…</span><div class="pprepbar"><div id="cprepb"></div></div></div>
+            <div id="cplayer" class="player cplayer" hidden>
+              <button id="cplay" type="button" class="pbtn" aria-label="Pause"></button>
+              <div class="pbar"><div id="cfill"></div></div>
+              <span id="ctime" class="ptime">0:00 / …</span>
+              <span id="cmeter" class="pvoice"></span>
+              <button id="cstop" type="button" class="cstop">Stop</button>
+              <p class="pnote">Chant: <a href="https://huggingface.co/prathoshap/vagdhenu" target="_blank" rel="noopener">Vāgdhenu</a> by Prathosh A P (IISc), in-browser version by <a href="https://h3manth.com/ai/sanskrit-tts/" target="_blank" rel="noopener">Hemanth HM</a>. Made on your device.</p>
+            </div>
             <div id="player" class="player" hidden>
               <button id="pplay" type="button" class="pbtn" aria-label="Pause"></button>
               <div id="pbar" class="pbar" role="slider" tabindex="0" aria-label="Position in the verse" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="pfill"></div></div>
@@ -1251,6 +1282,7 @@ footer .dev { font-family: var(--font-display); color: var(--ink) }
   function voiceFor(v) {
     const go = autoNext; autoNext = false;
     stopVoice();
+    if (typeof chantStop === "function" && window.__chantReady) chantStop();
     const slug = text.slug, ch = curCh;
     vready = Promise.all([audioReady, getJSON(`data/${slug}/${ch}-voice.json`).catch(() => null)])
       .then(([base, d]) => { if (text.slug === slug && curCh === ch) vdata = base && d ? d : null; });
@@ -1323,7 +1355,7 @@ footer .dev { font-family: var(--font-display); color: var(--ink) }
   function seekWord(k) { const w = vrec && vrec.w.find(x => x[0] === k); if (w) { aud.currentTime = w[1]; if (aud.paused) aud.play().catch(() => {}); tick(); } }
   aud.addEventListener("play", tick); aud.addEventListener("pause", tick); aud.addEventListener("seeked", tick);
   aud.addEventListener("ended", () => { if (vrec) { tick(); finished(); } });
-  $("listen").addEventListener("click", () => startVoice());
+  $("listen").addEventListener("click", () => { if (window.__chantReady) chantStop(); startVoice(); });
   $("pplay").addEventListener("click", () => {
     if (!vrec) return;
     if (!aud.paused) return aud.pause();
@@ -1353,6 +1385,126 @@ footer .dev { font-family: var(--font-display); color: var(--ink) }
   });
   $("pon").checked = playOn;
   $("pon").addEventListener("change", e => { playOn = e.target.checked; vsave("sk.playon", playOn ? "1" : "0"); });
+
+  // ---- Chant: the verse chanted in its meter by Vāgdhenu, made in the browser ----
+  // Vāgdhenu (Prathosh A P, IISc) as ported to the browser by Hemanth HM: his engine is loaded
+  // from h3manth.com and its weights (about 240 MB, MIT) from Hugging Face, kept on the device
+  // after the first download. It needs WebGPU, so Chant shows only on desktop browsers that have it.
+  // The chant comes back part by part (a pāda or half-verse each); the half-verse being chanted is lit.
+  // parts: {s: start on the live stream, a: start in the finished file, half}; total: stream length, len: file length
+  const CH = { engine: null, mod: null, ctx: null, srcs: [], parts: [], t0: 0, total: 0, len: 0, done: false, run: 0, url: "", aud: null, raf: 0 };
+  const CHANT_JS = "https://h3manth.com/ai/sanskrit-tts/vagdhenu-onnx.js";
+  const ORT_ALL = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/ort.all.min.js";
+  const isPhone = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "") || (navigator.maxTouchPoints > 1 && /Macintosh/i.test(navigator.userAgent || ""));
+  const chantable = (async () => {
+    if (vpref("sk.chantforce", "") === "1") return true;      // for testing on a browser without WebGPU
+    if (isPhone() || !navigator.gpu) return false;
+    try { return !!(await navigator.gpu.requestAdapter()); } catch (e) { return false; }
+  })();
+  function chantShow() { chantable.then(ok => { $("chant").hidden = !ok || !$("cplayer").hidden || !$("cask").hidden; }); }
+  async function chantCached() {
+    try { for (const k of await caches.keys()) if (/vagdhenu/i.test(k) && (await (await caches.open(k)).keys()).length >= 3) return true; } catch (e) {}
+    return false;
+  }
+  function chantStop() {
+    CH.run++; cancelAnimationFrame(CH.raf);
+    CH.srcs.forEach(s => { try { s.stop(); } catch (e) {} }); CH.srcs = [];
+    if (CH.aud) CH.aud.pause();
+    ["cplayer", "cask", "cprep"].forEach(id => ($(id).hidden = true));
+    document.querySelectorAll("#lines .line.chanting").forEach(e => e.classList.remove("chanting"));
+    $("lines").classList.remove("chantmode");
+    chantShow();
+  }
+  function chantLight(t, key, end) {   // light the half-verse whose part is sounding at time t
+    const p = CH.parts.filter(x => x[key] <= t + 0.02).pop(), lines = document.querySelectorAll("#lines .line");
+    lines.forEach((e, i) => e.classList.toggle("chanting", !!p && t < end && i === p.half));
+  }
+  function chantTick() {
+    cancelAnimationFrame(CH.raf);
+    const live = !CH.aud || CH.aud.src !== CH.url;
+    const t = live ? (CH.ctx ? CH.ctx.currentTime - CH.t0 : 0) : CH.aud.currentTime;
+    const playing = live ? CH.ctx && CH.ctx.state === "running" && t < CH.total : !CH.aud.paused;
+    const len = (live ? CH.total : CH.len) || 0;
+    chantLight(playing || (!live && t > 0) ? t : 1e9, live ? "s" : "a", len);
+    const pos = Math.max(0, Math.min(t, len));
+    $("cfill").style.width = len ? `${(100 * pos / len).toFixed(1)}%` : "0";
+    $("ctime").textContent = `${mmss(pos)} / ${CH.done ? mmss(len) : "…"}`;
+    const icon = playing ? "pause" : "play";
+    if ($("cplay").dataset.icon !== icon) { $("cplay").innerHTML = playing ? PAUSE : PLAY; $("cplay").dataset.icon = icon; $("cplay").setAttribute("aria-label", playing ? "Pause" : "Play"); }
+    if (playing || !CH.done) CH.raf = requestAnimationFrame(chantTick);
+  }
+  async function chantLoad() {
+    if (!CH.ortAll) {   // the WebGPU build of ONNX Runtime; Listen keeps the runtime it already started with
+      await new Promise((ok, no) => { const s = document.createElement("script"); s.src = ORT_ALL; s.onload = ok; s.onerror = () => no(new Error("runtime")); document.head.appendChild(s); });
+      CH.ortAll = true;
+    }
+    CH.mod = CH.mod || await import(CHANT_JS);
+    CH.engine = CH.engine || new CH.mod.VagdhenuWebEngine(null, "onnx");
+  }
+  async function chantStart() {
+    const v = current, run = ++CH.run;
+    stopVoice();
+    $("chant").hidden = true; $("cask").hidden = true; $("cprep").hidden = false;
+    $("cprept").textContent = "Preparing the chant…"; $("cprepb").style.width = "2%";
+    CH.ctx = CH.ctx || new (window.AudioContext || window.webkitAudioContext)();
+    if (CH.ctx.state !== "running") CH.ctx.resume().catch(() => {});
+    try {
+      await chantLoad();
+      await CH.engine.initOnnxSessions(st => { if (run !== CH.run) return; $("cprept").textContent = st.message; $("cprepb").style.width = `${Math.max(2, Math.min(100, st.progress || 0))}%`; });
+    } catch (e) {
+      if (run === CH.run) $("cprept").textContent = "The chant could not be loaded. Check your connection and try again.";
+      return;
+    }
+    if (run !== CH.run || current !== v) return;
+    CH.parts = []; CH.srcs = []; CH.total = 0; CH.len = 0; CH.done = false; CH.url = ""; CH.t0 = 0;
+    if (CH.aud) { CH.aud.pause(); CH.aud.removeAttribute("src"); }
+    $("cmeter").textContent = ""; $("cprept").textContent = "Chanting… the first part is being made.";
+    const halves = v.dev.length, text = v.dev.map((d, i) => d + (i === halves - 1 ? " ॥" : " ।")).join("\n");
+    let next = 0;
+    try {
+      const res = await CH.engine.synthesizeInBrowser(text, { meter: "auto", noSandhi: false, nfe: 7, speed: 0.9,
+        onChunk: async c => {
+          if (run !== CH.run) return;
+          $("cprep").hidden = true; $("cplayer").hidden = false; $("lines").classList.add("chantmode");
+          const n = c.gatedSamples.length + c.gapSamples.length, b = CH.ctx.createBuffer(1, n, c.sampleRate), ch = b.getChannelData(0);
+          ch.set(c.gatedSamples, 0); if (c.gapSamples.length) ch.set(c.gapSamples, c.gatedSamples.length);
+          const src = CH.ctx.createBufferSource(); src.buffer = b; src.connect(CH.ctx.destination);
+          if (!CH.t0) { CH.t0 = CH.ctx.currentTime + 0.05; next = CH.t0; }
+          const at = Math.max(CH.ctx.currentTime + 0.025, next);
+          src.start(at); CH.srcs.push(src);
+          CH.parts.push({ s: at - CH.t0, a: CH.len, half: Math.min(halves - 1, Math.floor(c.chunkIndex * halves / c.totalChunks)) });
+          next = at + b.duration; CH.total = next - CH.t0; CH.len += b.duration;
+          chantTick();
+        } });
+      if (run !== CH.run) return;
+      CH.done = true; CH.url = res.url; CH.len = res.durationSec || CH.len;
+      $("cmeter").textContent = res.meter ? `Meter: ${res.meter}` : "";
+      chantTick();
+    } catch (e) {
+      if (run === CH.run) { $("cprep").hidden = false; $("cprept").textContent = "The chant could not be made for this verse."; }
+    }
+  }
+  $("chant").addEventListener("click", async () => {
+    if (vpref("sk.chantok", "") === "1" || await chantCached()) return chantStart();
+    stopVoice(); $("chant").hidden = true; $("cask").hidden = false;
+  });
+  $("cyes").addEventListener("click", () => { vsave("sk.chantok", "1"); chantStart(); });
+  $("cno").addEventListener("click", () => { $("cask").hidden = true; chantShow(); });
+  $("cstop").addEventListener("click", chantStop);
+  $("cplay").addEventListener("click", () => {
+    const live = !CH.aud || CH.aud.src !== CH.url;
+    if (live && CH.ctx && !(CH.done && CH.ctx.currentTime - CH.t0 >= CH.total)) {   // still the first, streamed playing
+      CH.ctx.state === "running" ? CH.ctx.suspend() : CH.ctx.resume();
+      return setTimeout(chantTick, 30);
+    }
+    if (!CH.done) return;
+    CH.aud = CH.aud || new Audio();   // afterwards: replay the whole chant from its file
+    if (CH.aud.src !== CH.url) CH.aud.src = CH.url;
+    ["play", "pause", "ended"].forEach(ev => (CH.aud["on" + ev] = chantTick));
+    if (!CH.aud.paused) CH.aud.pause(); else { if (CH.aud.ended || CH.aud.currentTime >= CH.len - 0.05) CH.aud.currentTime = 0; CH.aud.play().catch(() => {}); }
+  });
+  window.__chantReady = true;
+  chantShow();
 
   $("copylink").addEventListener("click", () => {
     const url = `https://samskritam.ai/#${text.slug}-${current.id}`;
