@@ -38,8 +38,14 @@ python pipeline/build_text.py     # data/build/<slug>*.json for each text in TEX
 # parvan, named MBh02.txt or starting with its number ("2 Sabhaparvan Smith.txt").
 python pipeline/build_web.py      # web/data/<slug>/: index, one file per chapter, search files
 python pipeline/build_sandhi.py   # web/data/<slug>/<chapter>-sandhi.json
+python pipeline/build_sutra_stats.py  # /sutras and /explore: sūtra counts (after build_web and build_sandhi)
+python pipeline/build_root_stats.py   # /roots and /explore: roots, lakāras, paradigms (after build_web)
 python pipeline/audit_gita.py     # agreement report
 ```
+
+Whenever a text is added or its words, derivations or sandhi change, rerun the two
+stats scripts so the charts on /explore, /sutras and /roots count the new text. They read
+only the published `web/data`, so run them after `build_web.py` and `build_sandhi.py`.
 
 ## AI translations
 
