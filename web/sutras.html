@@ -130,7 +130,9 @@ h2 { font-family: var(--font-display); font-weight: 400; font-size: var(--step-3
 .lean:hover .t { color: var(--indigo) }
 .lean .no { font-family: var(--font-mono); font-size: .76rem; color: var(--muted) }
 .lean .t { min-width: 0; overflow-wrap: anywhere }
-.lean .t span { font-family: var(--font-display) }
+.lean .t > span:first-child { font-family: var(--font-display); display: block }
+.lean .tx { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; color: var(--muted); font-size: .84rem }
+.panel p.en { font-size: .9rem }
 .lean .v { white-space: nowrap } .lean .v small { color: var(--muted); font-size: .8rem }
 .sources { font-size: .88rem; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 18px; display: flex; flex-direction: column; gap: 8px }
 .sources p { margin: 0 }
@@ -205,7 +207,7 @@ h2 { font-family: var(--font-display); font-weight: 400; font-size: var(--step-3
     <section class="sources">
       <p><strong>How this is counted.</strong> A sūtra counts once for each verse it works in. Word derivations come from Vidyut (Ambuda), kept where its analysis agrees with the Digital Corpus of Sanskrit. Sandhi sūtras are those cited for each kind of join; the citations were written by AI and have not yet been reviewed by a person, and one citation covers every join of its kind. Joins the sandhi tracer could not rebuild, and Mahābhārata lines shown from the BORI critical edition (which have no word analysis), are not counted.</p>
       <p>Compounds and derived nouns start from the corpus's own stems, so the sūtras that form them (2.1–2.2, 4.2–5.4) are not reached yet. Their squares are hatched rather than grey.</p>
-      <p>Sūtra text: Vidyut's sūtrapāṭha. Links go to <a href="https://ashtadhyayi.com/">ashtadhyayi.com</a>.</p>
+      <p>Sūtra text: Vidyut's sūtrapāṭha. English: Śrīśa Chandra Vasu's translation of the Aṣṭādhyāyī (1891–1898), digitized and proofread for <a href="https://ashtadhyayi.com/">ashtadhyayi.com</a> and published at <a href="https://github.com/sanskrit/ashtadhyayi">github.com/sanskrit/ashtadhyayi</a>. Its wording and transliteration are Vasu's own.</p>
     </section>
   </main>
 </div>
@@ -214,7 +216,7 @@ h2 { font-family: var(--font-display); font-weight: 400; font-size: var(--step-3
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
-  const [ST, IA, DV] = await Promise.all([get("/data/sutra-stats.json"), get("/data/sutras.json"), get("/data/sutras-deva.json")]);
+  const [ST, IA, DV, EN] = await Promise.all([get("/data/sutra-stats.json"), get("/data/sutras.json"), get("/data/sutras-deva.json"), get("/data/sutras-en.json").catch(() => ({}))]);
   const key = s => s.split(".").map(Number);
   const ALL = Object.keys(IA).sort((a, b) => { const x = key(a), y = key(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });
   const SANDHI = new Set(ST.sandhi);
@@ -223,20 +225,9 @@ h2 { font-family: var(--font-display); font-weight: 400; font-size: var(--step-3
   const BKX = new Set(["8.4.68", "3.4.113", "3.4.114", "2.3.1", "2.3.48", "2.3.49"]);
   const isBk = s => s.startsWith("1.") || BKX.has(s);
   const HATCH = new Set(["2.1", "2.2", "4.2", "4.3", "4.4", "5.1", "5.2", "5.3", "5.4"]);
-  const GLOSS = {
-    "4.1.2": "the noun case endings", "3.4.78": "the verb endings", "6.1.107": "a + am → am (rāmam)", "6.1.87": "a + i/u → e/o",
-    "6.1.101": "like vowels merge into a long one", "8.2.66": "final s → r, on its way to visarga", "8.3.23": "final m → ṃ before a consonant",
-    "6.1.97": "a + a → a (bhava + anti → bhavanti)", "8.3.111": "word-initial s stays s", "3.1.68": "the -a- of the present stem (bhav-a-ti)",
-    "7.1.24": "neuter a-stems take -m (phalam)", "8.4.59": "a final ṃ may become the next consonant's nasal", "7.1.12": "a-stem endings -ena, -āt, -sya",
-    "8.2.39": "final consonant becomes voiced", "7.2.102": "pronoun stems end in a (sa, tam)", "8.3.15": "r/s → visarga before a pause or voiceless sound",
-    "8.4.56": "final consonant may go voiceless at a pause", "8.3.34": "visarga → s before t", "2.4.82": "indeclinables drop their ending",
-    "3.2.123": "present tense for present time", "6.1.69": "vocative drops -s: “O Arjuna!”", "3.4.79": "middle-voice endings in -e (labhate)",
-    "7.1.23": "neuter drops the nom./acc. singular ending", "7.2.90": "forms of “I” and “you”", "4.1.4": "feminine -ā (kāntā)",
-    "6.1.68": "nominative -s dropped (kanyā, nadī)", "8.3.24": "n/m → ṃ inside a word", "8.4.58": "ṃ → the next consonant's nasal",
-    "3.2.115": "the perfect: past out of sight", "3.4.115": "perfect endings", "6.1.8": "reduplication in the perfect (jagāma)",
-    "8.4.40": "s/t → ś/c next to a palatal", "3.4.100": "past endings drop -i (abhavat)", "7.2.87": "mām, tvām", "6.1.114": "-as → -o before a voiced sound",
-    "6.1.77": "i/u → y/v before a vowel", "6.1.109": "e/o + a → e/o' (avagraha)", "8.4.63": "ś → ch after a stop", "8.3.17": "visarga → y, then dropped, after ā",
-  };
+  // English: Śrīśa Chandra Vasu's translation (1891–98), via ashtadhyayi.com. _x_ marks italics.
+  const en = s => EN[s] ? esc(EN[s]).replace(/_([^_]+)_/g, "<i>$1</i>") : "";
+  const enPlain = s => (EN[s] || "").replace(/_/g, "");
   const TX = ST.texts, TITLE = Object.fromEntries(TX.map(t => [t.slug, t.title]));
   let sel = "all", hideBk = true, listMode = "h", cur = null;
 
@@ -319,7 +310,7 @@ h2 { font-family: var(--font-display); font-weight: 400; font-size: var(--step-3
     $("listpick").innerHTML = `<button class="pill" data-m="h" aria-pressed="${listMode === "h"}">The ${D.h} that do half</button><button class="pill" data-m="e" aria-pressed="${listMode === "e"}">The ${D.e} that do 80%</button>`;
     const items = D.ranked.slice(0, k);
     $("keysum").textContent = `${items.filter(([s]) => SANDHI.has(s)).length} of ${k} are sandhi · % = share of verses · tap one to see it`;
-    $("chips").innerHTML = items.map(([s, c]) => `<button class="chip" data-s="${s}" title="${esc(GLOSS[s] || IA[s])}"${s === cur ? ' aria-current="true"' : ""}><i class="kd ${SANDHI.has(s) ? "s" : "w"}"></i><span class="no">${s}</span><span class="dv">${esc(DV[s])}</span><span class="pc">${pct(100 * c / D.n)}</span></button>`).join("");
+    $("chips").innerHTML = items.map(([s, c]) => `<button class="chip" data-s="${s}" title="${esc(enPlain(s) || IA[s])}"${s === cur ? ' aria-current="true"' : ""}><i class="kd ${SANDHI.has(s) ? "s" : "w"}"></i><span class="no">${s}</span><span class="dv">${esc(DV[s])}</span><span class="pc">${pct(100 * c / D.n)}</span></button>`).join("");
   }
   $("chips").onclick = e => { const b = e.target.closest("[data-s]"); if (b) { showPanel(b.dataset.s); $("map").scrollIntoView({ behavior: "smooth", block: "center" }); } };
 
@@ -397,7 +388,7 @@ h2 { font-family: var(--font-display); font-weight: 400; font-size: var(--step-3
     const kind = SANDHI.has(s) ? "joins words (sandhi)" : isBk(s) ? "bookkeeping" : "builds the word";
     const k = D.c[s] || 0;
     $("panel").innerHTML = `<div class="no">${s} · ${kind}</div><div class="dv">${esc(DV[s])}</div><div class="ia">${esc(IA[s])}</div>
-      ${GLOSS[s] ? `<p>${esc(GLOSS[s])}</p>` : ""}
+      ${EN[s] ? `<p class="en">${en(s)}</p>` : ""}
       <p>${k ? `At work in ${fmt(k)} of ${fmt(D.n)} verses (${pct(100 * k / D.n)}).` : HATCH.has(`${a}.${p}`) ? "Not reached yet: this section's derivations aren't traced." : "Not at work in any verse counted here."}</p>
       <div class="eyebrow">Share of verses</div>
       <div class="bars">${rows.map(r => `<span>${esc(r.t.title)}</span><div class="bar"><i style="width:${(100 * r.k / r.t.n / max).toFixed(1)}%"></i></div><span class="v">${pct(100 * r.k / r.t.n)}</span>`).join("")}</div>
@@ -421,7 +412,7 @@ h2 { font-family: var(--font-display); font-weight: 400; font-size: var(--step-3
     const top = Object.entries(c).filter(([s, k]) => !isBk(s) && k >= 5)
       .map(([s, k]) => ({ s, a: k / t.n, b: ((tot[s] || 0) - k) / rn })).sort((x, y) => (y.a - y.b) - (x.a - x.b)).slice(0, 3);
     return `<div class="card"><h3>${esc(t.title)}</h3><div class="m">${fmt(t.n)} verses</div>${top.map(r =>
-      `<button class="lean" data-s="${r.s}"><span class="no">${r.s}</span><span class="v"><b>${pct(100 * r.a)}</b> <small>vs ${pct(100 * r.b)}</small></span><span class="t" style="grid-column:1/-1">${GLOSS[r.s] ? esc(GLOSS[r.s]) : `<span>${esc(DV[r.s])}</span>`}</span></button>`).join("")}</div>`;
+      `<button class="lean" data-s="${r.s}"><span class="no">${r.s}</span><span class="v"><b>${pct(100 * r.a)}</b> <small>vs ${pct(100 * r.b)}</small></span><span class="t" style="grid-column:1/-1"><span>${esc(DV[r.s])}</span><span class="tx">${en(r.s)}</span></span></button>`).join("")}</div>`;
   }).join("");
   $("cards").onclick = e => { const b = e.target.closest("[data-s]"); if (b) { showPanel(b.dataset.s); $("map").scrollIntoView({ behavior: "smooth", block: "center" }); } };
 
