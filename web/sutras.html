@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sūtras in use · Samskritam.ai</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Which of Pāṇini's 3,983 sūtras do the work? Every sūtra of the Aṣṭādhyāyī, counted over every verse in the Samskritam.ai Library.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://samskritam.ai/sutras">
+<meta property="og:title" content="Sūtras in use · Samskritam.ai">
+<meta property="og:description" content="A few of Pāṇini's sūtras do most of the work. See which, in eight Sanskrit texts.">
+<meta property="og:image" content="https://samskritam.ai/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#333f99">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Tiro+Devanagari+Sanskrit:ital@0;1&display=swap">
+<style>
+:root {
+  --paper: #f3f3f6; --leaf: #fbfaf5; --ink: #171a2c; --muted: #5a5f78; --rule: #d9dbe5;
+  --indigo: #333f99; --indigo-soft: #e6e8f6; --turmeric: #b07800; --turmeric-soft: #f3e6c8;
+  --cell-none: #dcdee8; --hatch-bg: #f6f0e2; --hatch: #d6be8c;
+  --h0: #d6dbf5; --h1: #8f97d0; --h2: #4f58a8; --h3: #273082;
+  --font-display: "Tiro Devanagari Sanskrit", "Noto Serif Devanagari", Georgia, serif;
+  --font-ui: "Hind", "Noto Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --step-0: 1rem; --step-1: 1.2rem; --step-2: 1.5rem; --step-3: 2.1rem; --step-4: 2.8rem;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #0f1120; --leaf: #171a2e; --ink: #e8e9f2; --muted: #a2a7bf; --rule: #2b2f48;
+  --indigo: #9ea8ff; --indigo-soft: #23284a; --turmeric: #f0b840; --turmeric-soft: #3a3020;
+  --cell-none: #22263c; --hatch-bg: #2a2619; --hatch: #6e5a2e;
+  --h0: #2c3366; --h1: #4a55a8; --h2: #7c87e0; --h3: #c3c9ff; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #0f1120; --leaf: #171a2e; --ink: #e8e9f2; --muted: #a2a7bf; --rule: #2b2f48;
+  --indigo: #9ea8ff; --indigo-soft: #23284a; --turmeric: #f0b840; --turmeric-soft: #3a3020;
+  --cell-none: #22263c; --hatch-bg: #2a2619; --hatch: #6e5a2e;
+  --h0: #2c3366; --h1: #4a55a8; --h2: #7c87e0; --h3: #c3c9ff; color-scheme: dark }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-ui); font-size: var(--step-0); line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1180px; margin: 0 auto }
+a { color: var(--indigo) }
+:focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; border-radius: 4px }
+h1, h2, h3 { text-wrap: balance; margin: 0 }
+header.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 20px 8px; flex-wrap: wrap }
+.home { display: block; line-height: 0 }
+.logo { height: 44px; width: auto }
+.logo .ink { fill: var(--indigo) } .logo .word { fill: var(--ink) } .logo .bindu { fill: var(--turmeric) }
+.topnav { display: flex; gap: 18px; flex-wrap: wrap; font-size: .95rem }
+.topnav a { color: var(--ink); text-decoration: none; border-bottom: 1px solid transparent }
+.topnav a:hover { border-bottom-color: var(--indigo); color: var(--indigo) }
+.topnav a[aria-current="page"] { border-bottom-color: var(--indigo) }
+main { display: flex; flex-direction: column; gap: 36px; padding-block: 20px 64px }
+.eyebrow { font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600 }
+.intro h1 { font-family: var(--font-display); font-weight: 400; font-size: var(--step-4); line-height: 1.12; margin-top: 6px }
+.intro p { color: var(--muted); font-size: var(--step-1); max-width: 62ch; margin: 12px 0 0 }
+h2 { font-family: var(--font-display); font-weight: 400; font-size: var(--step-3); line-height: 1.2 }
+.sub { color: var(--muted); margin: 6px 0 0; max-width: 70ch }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center }
+.pills { display: flex; flex-wrap: wrap; gap: 6px }
+.pill { font: inherit; font-size: .9rem; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule);
+  background: var(--leaf); color: var(--ink); cursor: pointer }
+.pill:hover { border-color: var(--indigo) }
+.pill[aria-pressed="true"] { background: var(--indigo); border-color: var(--indigo); color: var(--leaf) }
+.check { display: flex; align-items: center; gap: 8px; font-size: .92rem; cursor: pointer }
+.check input { width: 18px; height: 18px; accent-color: var(--indigo) }
+.note { font-size: .88rem; color: var(--muted); margin: 0 }
+.stats { display: flex; flex-wrap: wrap; gap: 14px 32px }
+.stats div { display: flex; flex-direction: column }
+.stats b { font-size: 1.9rem; font-weight: 600; line-height: 1.1 }
+.stats span { font-size: .85rem; color: var(--muted) }
+
+.work { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 32px; align-items: start; margin-top: 16px }
+.curve svg { width: 100%; height: auto; display: block; touch-action: none; cursor: crosshair }
+.curve .axis { stroke: var(--rule) } .curve .line { stroke: var(--indigo); fill: none; stroke-width: 3 }
+.curve .head { fill: var(--turmeric-soft) } .curve .mk { cursor: pointer; outline: none }
+.curve .mk:focus-visible circle:last-of-type { stroke: var(--ink) }
+.curve text { fill: var(--muted); font-family: var(--font-ui) }
+.curve .lab-h { fill: var(--turmeric); font-weight: 600 } .curve .lab-e { fill: var(--indigo) }
+.tip { min-height: 2.6em; font-size: .9rem; margin: 6px 0 0 }
+.tip b { font-family: var(--font-mono); font-weight: 500 }
+.list .pills { margin-bottom: 10px }
+.keys { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .85rem; color: var(--muted); margin-bottom: 10px; align-items: center }
+.kd { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; vertical-align: middle }
+.kd.w { background: var(--h2) } .kd.s { background: var(--turmeric) }
+.chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px }
+.chip { font: inherit; display: flex; align-items: baseline; gap: 8px; padding: 7px 10px; border: 1px solid var(--rule); border-radius: 8px;
+  background: var(--leaf); color: var(--ink); cursor: pointer; min-width: 0; text-align: left }
+.chip:hover, .chip[aria-current="true"] { border-color: var(--indigo) }
+.chip .kd { align-self: center; flex: none; margin: 0 }
+.chip .no { font-family: var(--font-mono); font-size: .78rem; color: var(--muted); flex: none }
+.chip .dv { font-family: var(--font-display); font-size: .98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0 }
+.chip .pc { font-size: .82rem; color: var(--muted); flex: none }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: .85rem; color: var(--muted); align-items: center; margin-top: 14px }
+.legend span { display: inline-flex; align-items: center; gap: 8px }
+.sw { width: 14px; height: 14px; border-radius: 3px; display: inline-block }
+.sw.none { background: var(--cell-none) } .sw.hatch { background: repeating-linear-gradient(45deg, var(--hatch-bg) 0 3px, var(--hatch) 3px 5px) }
+.sw.bk { border: 1.5px solid var(--h1); background: transparent }
+.ramp { width: 120px; height: 12px; border-radius: 3px; background: linear-gradient(90deg, var(--h0), var(--h1), var(--h2), var(--h3)) }
+.mapbox { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; margin-top: 14px }
+#map { width: 100%; display: block; cursor: pointer }
+.find { display: flex; gap: 8px; margin-top: 12px; align-items: center; flex-wrap: wrap; font-size: .9rem }
+.find input { font: inherit; width: 9em; padding: 6px 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--leaf); color: var(--ink) }
+.panel { border: 1px solid var(--rule); border-radius: 14px; background: var(--leaf); padding: 16px; display: flex; flex-direction: column; gap: 10px; position: sticky; top: 12px }
+.panel .no { font-family: var(--font-mono); font-size: .85rem; color: var(--muted) }
+.panel .dv { font-family: var(--font-display); font-size: 1.6rem; line-height: 1.3 }
+.panel .ia { font-family: var(--font-display); font-style: italic; color: var(--muted) }
+.panel p { margin: 0; font-size: .92rem }
+.bars { display: grid; grid-template-columns: auto minmax(0, 1fr) 3.2em; gap: 5px 8px; align-items: center; font-size: .85rem }
+.bar { height: 10px; background: var(--indigo-soft); border-radius: 3px; overflow: hidden }
+.bar i { display: block; height: 100%; background: var(--h2) }
+.bars .v { text-align: right; color: var(--muted) }
+.ex { font-size: .88rem; display: flex; flex-direction: column; gap: 6px }
+.ex div { display: flex; flex-wrap: wrap; gap: 4px 10px }
+.ex b { font-weight: 600; width: 100% }
+
+.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 16px }
+.card { border: 1px solid var(--rule); border-radius: 12px; background: var(--leaf); padding: 14px; display: flex; flex-direction: column; gap: 4px }
+.card h3 { font-size: 1.05rem; font-weight: 600 }
+.card .m { font-size: .82rem; color: var(--muted) }
+.lean { font: inherit; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: baseline; font-size: .88rem;
+  padding: 6px 0; border: 0; border-top: 1px solid var(--rule); background: none; color: var(--ink); text-align: left; cursor: pointer }
+.lean:hover .t { color: var(--indigo) }
+.lean .no { font-family: var(--font-mono); font-size: .76rem; color: var(--muted) }
+.lean .t { min-width: 0; overflow-wrap: anywhere }
+.lean .t span { font-family: var(--font-display) }
+.lean .v { white-space: nowrap } .lean .v small { color: var(--muted); font-size: .8rem }
+.sources { font-size: .88rem; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 18px; display: flex; flex-direction: column; gap: 8px }
+.sources p { margin: 0 }
+@media (max-width: 980px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+@media (max-width: 860px) {
+  .work, .mapbox { grid-template-columns: minmax(0, 1fr) } .panel { position: static } }
+@media (max-width: 560px) { .chips, .cards { grid-template-columns: minmax(0, 1fr) } .intro h1 { font-size: 2.1rem } }
+</style>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="home" href="/" aria-label="Samskritam.ai home"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1297 212" role="img" aria-label="Samskritam.ai"><g transform="translate(0 13)"><path class="ink" d="M155.59820426487093 122.47138047138046H153.9102132435466L139.35129068462402 110.02244668911334Q146.73625140291807 101.37149270482603 151.9057239057239 91.2435465768799Q157.07519640852973 81.11560044893376 157.07519640852973 74.1526374859708Q157.07519640852973 68.66666666666664 154.01571268237933 65.8181818181818Q150.95622895622895 62.969696969696955 146.9472502805836 62.969696969696955Q142.5162738496072 62.969696969696955 136.81930415263747 65.8181818181818Q131.12233445566778 68.66666666666664 125.42536475869808 72.67564534231198Q119.72839506172838 76.68462401795733 115.0864197530864 80.2716049382716L115.29741863075196 138.92929292929293H113.18742985409651L96.30751964085297 127.53535353535352L96.5185185185185 93.98653198653197Q89.13355780022445 99.47250280583611 84.38608305274971 102.42648709315374Q79.63860830527497 105.38047138047136 75.62962962962962 106.54096520763186Q71.62065095398428 107.70145903479235 66.76767676767676 107.70145903479235Q56.006734006734 107.70145903479235 47.46127946127945 102.00448933782266Q38.915824915824906 96.30751964085296 33.95735129068461 87.55106621773287Q28.99887766554432 78.79461279461277 28.99887766554432 70.14365881032546Q28.99887766554432 61.07070707070706 33.85185185185184 54.52974186307518Q38.70482603815936 47.9887766554433 46.40628507295173 44.40179573512905Q54.1077441077441 40.814814814814795 62.336700336700325 40.814814814814795Q73.09764309764309 40.814814814814795 81.85409652076316 46.40628507295172Q90.61054994388326 51.99775533108864 96.9405162738496 59.804713804713785L97.36251402918069 21.824915824915806H20.769921436588092L13.595959595959584 8.109988776655428V5.999999999999972H179.2300785634119L186.40404040404042 19.714927048260364V21.824915824915806H114.66442199775531L114.87542087542087 58.9607182940516Q121.83838383838383 54.10774410774408 128.4848484848485 50.6262626262626Q135.13131313131314 47.14478114478112 139.98428731762064 47.14478114478112Q143.78226711560043 47.14478114478112 148.9517396184063 49.57126823793488Q154.12121212121212 51.99775533108864 159.07968574635242 56.85072951739616Q164.0381593714927 61.70370370370368 167.30864197530866 68.87766554433219Q170.5791245791246 76.05162738496071 170.5791245791246 85.54657687991019Q170.5791245791246 95.25252525252523 166.675645342312 103.90347923681256Q162.77216610549945 112.55443322109987 155.59820426487093 122.47138047138046ZM96.72951739618406 72.675645342312V71.40965207631872Q91.24354657687991 65.50168350168349 83.64758698092031 61.2817059483726Q76.05162738496071 57.06172839506171 67.82267115600447 57.06172839506171Q58.74971941638607 57.06172839506171 51.47025813692479 62.54769921436586Q44.19079685746351 68.03367003367002 44.19079685746351 78.3726150392817Q44.19079685746351 86.39057239057237 48.410774410774394 90.29405162738495Q52.630751964085285 94.19753086419752 58.32772166105499 94.19753086419752Q63.391694725028046 94.19753086419752 69.82716049382715 90.92704826038158Q76.26262626262626 87.65656565656565 83.22558922558923 82.80359147025813Q90.1885521885522 77.9506172839506 96.72951739618406 72.675645342312Z"/><path class="bindu" d="M128.59034792368124 172.68911335578002 138.71829405162737 185.77104377104376Q135.34231200897867 187.8810325476992 128.06285072951738 190.9405162738496Q120.78338945005609 194.0 110.86644219977552 194.0Q98.62850729517393 194.0 90.82154882154879 189.0415263748597Q83.01459034792366 184.0830527497194 79.21661054994385 177.12008978675644Q75.41863075196406 170.15712682379348 75.41863075196406 164.67115600448932Q75.41863075196406 157.91919191919192 79.95510662177327 152.85521885521885Q84.49158249158248 147.79124579124579 91.9820426487093 144.62626262626262Q99.47250280583611 141.46127946127945 108.12345679012344 140.82828282828282L117.82940516273848 153.48821548821547V154.75420875420875Q106.85746352413017 155.59820426487093 100.52749719416384 158.34118967452298Q94.19753086419752 161.08417508417506 91.5600448933782 164.56565656565655Q88.92255892255889 168.04713804713805 88.92255892255889 171.2121212121212Q88.92255892255889 174.16610549943883 91.77104377104375 177.331088664422Q94.61952861952861 180.49607182940514 103.05948372615038 180.49607182940514Q108.33445566778897 180.49607182940514 114.55892255892253 178.80808080808077Q120.78338945005609 177.12008978675644 128.59034792368124 172.68911335578002Z"/></g><path class="word" d="M310.2857142857143 39.25714285714285V60.171428571428564Q297.42857142857144 52.457142857142856 282.85714285714283 52.457142857142856Q274.8 52.457142857142856 270.25714285714287 56.05714285714286Q265.7142857142857 59.65714285714286 265.7142857142857 65.31428571428572Q265.7142857142857 70.97142857142858 270.6 74.65714285714286Q275.48571428571427 78.34285714285714 285.25714285714287 82.8Q292.1142857142857 85.88571428571429 296.4 88.19999999999999Q300.6857142857143 90.5142857142857 305.74285714285713 94.62857142857142Q310.8 98.74285714285713 313.28571428571433 104.48571428571428Q315.7714285714286 110.22857142857143 315.7714285714286 117.6Q315.7714285714286 133.02857142857144 304.7142857142857 142.2Q293.65714285714284 151.37142857142857 275.65714285714284 151.37142857142857Q256.1142857142857 151.37142857142857 243.25714285714287 144.0V121.88571428571429Q258.0 132.5142857142857 275.48571428571427 132.5142857142857Q283.37142857142857 132.5142857142857 288.1714285714286 128.65714285714284Q292.9714285714286 124.8 292.9714285714286 118.28571428571428Q292.9714285714286 115.2 291.7714285714286 112.80000000000001Q290.57142857142856 110.4 286.88571428571424 108.0Q283.2 105.6 281.2285714285714 104.57142857142857Q279.25714285714287 103.54285714285714 273.0857142857143 100.8Q271.37142857142857 99.94285714285715 270.51428571428573 99.6Q264.1714285714286 96.68571428571428 260.2285714285714 94.37142857142857Q256.2857142857143 92.05714285714285 251.65714285714284 88.11428571428571Q247.02857142857144 84.17142857142858 244.71428571428572 78.68571428571428Q242.4 73.2 242.4 66.17142857142856Q242.4 51.42857142857143 253.28571428571428 42.51428571428571Q264.1714285714286 33.599999999999994 282.1714285714286 33.599999999999994Q298.45714285714286 33.599999999999994 310.2857142857143 39.25714285714285ZM378.34285714285716 112.62857142857143H367.7142857142857Q359.65714285714284 112.62857142857143 355.37142857142857 115.97142857142858Q351.0857142857143 119.31428571428572 351.0857142857143 124.45714285714286Q351.0857142857143 135.42857142857142 363.7714285714286 135.42857142857142Q370.62857142857143 135.42857142857142 374.48571428571427 131.39999999999998Q378.34285714285716 127.37142857142857 378.34285714285716 120.85714285714286ZM336.1714285714286 86.57142857142857V67.54285714285714Q345.9428571428572 61.542857142857144 364.2857142857143 61.542857142857144Q399.6 61.542857142857144 399.6 94.45714285714286V150.0H379.2V139.54285714285714Q373.2 150.68571428571428 356.57142857142856 150.68571428571428Q344.22857142857146 150.68571428571428 336.9428571428572 143.48571428571427Q329.65714285714284 136.28571428571428 329.65714285714284 125.31428571428572Q329.65714285714284 112.97142857142856 338.9142857142857 105.94285714285714Q348.1714285714286 98.91428571428571 365.65714285714284 98.91428571428571H378.34285714285716V93.6Q378.34285714285716 86.4 374.57142857142856 82.62857142857143Q370.8 78.85714285714286 361.7142857142857 78.85714285714286Q347.8285714285714 78.85714285714286 336.1714285714286 86.57142857142857ZM441.42857142857144 63.08571428571429V76.8Q448.8 62.05714285714285 465.9428571428572 62.05714285714285Q484.9714285714286 62.05714285714285 490.62857142857143 78.51428571428572Q494.0571428571429 70.62857142857143 500.9142857142857 66.34285714285714Q507.7714285714286 62.05714285714285 516.5142857142857 62.05714285714285Q529.7142857142858 62.05714285714285 536.9142857142858 70.02857142857142Q544.1142857142858 78.0 544.1142857142858 92.74285714285713V150.0H523.3714285714286V96.68571428571428Q523.3714285714286 79.2 510.0 79.2Q503.3142857142857 79.2 498.0857142857143 85.02857142857144Q492.8571428571429 90.85714285714286 492.8571428571429 103.37142857142857V150.0H472.1142857142857V96.68571428571428Q472.1142857142857 79.2 458.74285714285713 79.2Q452.0571428571429 79.2 446.74285714285713 85.02857142857144Q441.42857142857144 90.85714285714286 441.42857142857144 103.37142857142857V150.0H420.8571428571429V63.08571428571429ZM617.3142857142858 65.82857142857142V84.0Q608.7428571428572 78.85714285714286 595.8857142857144 78.85714285714286Q590.5714285714287 78.85714285714286 587.5714285714287 81.17142857142858Q584.5714285714287 83.48571428571428 584.5714285714287 87.08571428571429Q584.5714285714287 88.45714285714286 585.0000000000001 89.65714285714286Q585.4285714285716 90.85714285714286 586.5428571428572 91.97142857142858Q587.657142857143 93.08571428571429 588.6857142857143 93.94285714285715Q589.7142857142858 94.8 591.6000000000001 95.74285714285713Q593.4857142857144 96.68571428571428 594.8571428571429 97.37142857142857Q596.2285714285715 98.05714285714285 598.6285714285715 99.08571428571429Q601.0285714285715 100.11428571428571 602.4000000000001 100.8Q611.4857142857144 105.25714285714287 616.8000000000001 110.74285714285715Q622.1142857142858 116.22857142857143 622.1142857142858 124.97142857142858Q622.1142857142858 137.14285714285714 613.3714285714286 144.0Q604.6285714285715 150.85714285714286 590.0571428571429 150.85714285714286Q573.9428571428572 150.85714285714286 564.0000000000001 145.54285714285714V126.68571428571428Q575.4857142857144 134.4 588.8571428571429 134.4Q594.5142857142858 134.4 597.6857142857143 132.25714285714287Q600.8571428571429 130.1142857142857 600.8571428571429 126.34285714285714Q600.8571428571429 124.11428571428571 599.8285714285714 122.31428571428572Q598.8000000000001 120.5142857142857 595.8857142857144 118.8Q592.9714285714286 117.08571428571429 591.3428571428572 116.31428571428572Q589.7142857142858 115.54285714285714 584.9142857142858 113.4857142857143Q584.4000000000001 113.31428571428572 584.1428571428572 113.14285714285714Q583.8857142857144 112.97142857142856 583.3714285714286 112.8Q582.8571428571429 112.62857142857143 582.5142857142858 112.45714285714286Q563.4857142857144 103.88571428571429 563.4857142857144 87.77142857142857Q563.4857142857144 75.77142857142857 572.5714285714287 68.91428571428571Q581.657142857143 62.05714285714285 595.3714285714286 62.05714285714285Q608.5714285714287 62.05714285714285 617.3142857142858 65.82857142857142ZM714.5142857142857 150.0H690.3428571428572L659.1428571428571 105.08571428571429V150.0H638.5714285714286V30.85714285714286H659.1428571428571V103.88571428571429L689.8285714285714 63.08571428571429H713.8285714285714L681.9428571428572 104.57142857142857ZM748.6285714285714 63.08571428571429V78.51428571428572Q754.6285714285714 62.400000000000006 770.5714285714286 62.400000000000006Q774.1714285714286 62.400000000000006 776.4 62.91428571428571V82.8Q772.4571428571428 81.08571428571429 767.6571428571428 81.08571428571429Q759.2571428571429 81.08571428571429 753.9428571428571 87.94285714285715Q748.6285714285714 94.8 748.6285714285714 105.08571428571429V150.0H727.8857142857142L728.0571428571428 63.08571428571429ZM789.4285714285714 150.0V63.08571428571429H810.0V150.0ZM787.3714285714286 37.028571428571425Q787.3714285714286 31.885714285714286 790.9714285714285 28.285714285714285Q794.5714285714286 24.685714285714283 799.7142857142858 24.685714285714283Q804.8571428571429 24.685714285714283 808.4571428571428 28.285714285714285Q812.0571428571428 31.885714285714286 812.0571428571428 37.028571428571425Q812.0571428571428 42.34285714285714 808.4571428571428 45.94285714285714Q804.8571428571429 49.542857142857144 799.7142857142858 49.542857142857144Q794.5714285714286 49.542857142857144 790.9714285714285 45.94285714285714Q787.3714285714286 42.34285714285714 787.3714285714286 37.028571428571425ZM858.1714285714286 78.51428571428572V122.74285714285715Q858.1714285714286 128.22857142857143 861.0857142857143 131.05714285714288Q864.0 133.8857142857143 869.1428571428571 133.8857142857143Q875.6571428571428 133.8857142857143 881.1428571428571 130.28571428571428V147.94285714285715Q875.1428571428571 150.85714285714286 865.7142857142857 150.85714285714286Q837.6 150.85714285714286 837.6 122.4V78.51428571428572H824.5714285714286V63.08571428571429H837.6V42.171428571428564H858.1714285714286V63.08571428571429H879.7714285714286V78.51428571428572ZM942.5142857142857 112.62857142857143H931.8857142857142Q923.8285714285714 112.62857142857143 919.5428571428572 115.97142857142858Q915.2571428571429 119.31428571428572 915.2571428571429 124.45714285714286Q915.2571428571429 135.42857142857142 927.9428571428571 135.42857142857142Q934.8 135.42857142857142 938.6571428571428 131.39999999999998Q942.5142857142857 127.37142857142857 942.5142857142857 120.85714285714286ZM900.3428571428572 86.57142857142857V67.54285714285714Q910.1142857142856 61.542857142857144 928.4571428571428 61.542857142857144Q963.7714285714285 61.542857142857144 963.7714285714285 94.45714285714286V150.0H943.3714285714285V139.54285714285714Q937.3714285714285 150.68571428571428 920.7428571428571 150.68571428571428Q908.4 150.68571428571428 901.1142857142856 143.48571428571427Q893.8285714285714 136.28571428571428 893.8285714285714 125.31428571428572Q893.8285714285714 112.97142857142856 903.0857142857143 105.94285714285714Q912.3428571428572 98.91428571428571 929.8285714285714 98.91428571428571H942.5142857142857V93.6Q942.5142857142857 86.4 938.7428571428571 82.62857142857143Q934.9714285714285 78.85714285714286 925.8857142857142 78.85714285714286Q912.0 78.85714285714286 900.3428571428572 86.57142857142857ZM1005.5999999999999 63.08571428571429V76.8Q1012.9714285714285 62.05714285714285 1030.1142857142856 62.05714285714285Q1049.142857142857 62.05714285714285 1054.8 78.51428571428572Q1058.2285714285713 70.62857142857143 1065.0857142857142 66.34285714285714Q1071.942857142857 62.05714285714285 1080.6857142857143 62.05714285714285Q1093.8857142857141 62.05714285714285 1101.0857142857142 70.02857142857142Q1108.2857142857142 78.0 1108.2857142857142 92.74285714285713V150.0H1087.5428571428572V96.68571428571428Q1087.5428571428572 79.2 1074.1714285714286 79.2Q1067.4857142857143 79.2 1062.2571428571428 85.02857142857144Q1057.0285714285715 90.85714285714286 1057.0285714285715 103.37142857142857V150.0H1036.2857142857142V96.68571428571428Q1036.2857142857142 79.2 1022.9142857142857 79.2Q1016.2285714285714 79.2 1010.9142857142856 85.02857142857144Q1005.5999999999999 90.85714285714286 1005.5999999999999 103.37142857142857V150.0H985.0285714285714V63.08571428571429Z"/><circle class="bindu" cx="1139.2" cy="136.2" r="13.8"/><path class="word" d="M1214.642147708895 112.62857142857143H1204.0135762803236Q1195.9564334231807 112.62857142857143 1191.6707191374662 115.97142857142858Q1187.385004851752 119.31428571428572 1187.385004851752 124.45714285714286Q1187.385004851752 135.42857142857142 1200.0707191374663 135.42857142857142Q1206.9278619946092 135.42857142857142 1210.785004851752 131.39999999999998Q1214.642147708895 127.37142857142857 1214.642147708895 120.85714285714286ZM1172.4707191374664 86.57142857142857V67.54285714285714Q1182.242147708895 61.542857142857144 1200.585004851752 61.542857142857144Q1235.8992905660377 61.542857142857144 1235.8992905660377 94.45714285714286V150.0H1215.4992905660379V139.54285714285714Q1209.4992905660379 150.68571428571428 1192.8707191374663 150.68571428571428Q1180.527861994609 150.68571428571428 1173.242147708895 143.48571428571427Q1165.9564334231807 136.28571428571428 1165.9564334231807 125.31428571428572Q1165.9564334231807 112.97142857142856 1175.2135762803237 105.94285714285714Q1184.4707191374664 98.91428571428571 1201.9564334231807 98.91428571428571H1214.642147708895V93.6Q1214.642147708895 86.4 1210.8707191374665 82.62857142857143Q1207.0992905660378 78.85714285714286 1198.0135762803236 78.85714285714286Q1184.1278619946092 78.85714285714286 1172.4707191374664 86.57142857142857ZM1258.0135762803234 150.0V63.08571428571429H1278.585004851752V150.0ZM1255.9564334231804 37.028571428571425Q1255.9564334231804 31.885714285714286 1259.5564334231804 28.285714285714285Q1263.1564334231805 24.685714285714283 1268.2992905660376 24.685714285714283Q1273.4421477088947 24.685714285714283 1277.0421477088948 28.285714285714285Q1280.6421477088948 31.885714285714286 1280.6421477088948 37.028571428571425Q1280.6421477088948 42.34285714285714 1277.0421477088948 45.94285714285714Q1273.4421477088947 49.542857142857144 1268.2992905660376 49.542857142857144Q1263.1564334231805 49.542857142857144 1259.5564334231804 45.94285714285714Q1255.9564334231804 42.34285714285714 1255.9564334231804 37.028571428571425Z"/></svg></a>
+    <nav class="topnav" aria-label="Site"><a href="/#start">New to Sanskrit?</a><a href="/#reader">Library</a><a href="/read">Verse reader</a><a href="/sutras" aria-current="page">Sūtras</a><a href="/bench">Benchmark</a><a href="/#join">Join the list</a></nav>
+  </header>
+  <main>
+    <section class="intro">
+      <div class="eyebrow">Sūtras in use</div>
+      <h1>Which of Pāṇini's 3,983 sūtras do the work?</h1>
+      <p id="intro">Counted over every verse in the Library: each sūtra in the derivation of each word, and each sūtra cited for each sandhi join.</p>
+    </section>
+
+    <div class="controls">
+      <div class="pills" id="texts" role="group" aria-label="Text"></div>
+      <label class="check"><input type="checkbox" id="bk" checked> Set aside bookkeeping rules</label>
+    </div>
+    <p class="note" id="bknote"></p>
+    <div class="stats" id="stats"></div>
+
+    <section>
+      <h2>A few sūtras do most of the work</h2>
+      <p class="sub" id="worksub"></p>
+      <div class="work">
+        <div class="curve">
+          <svg id="curve" viewBox="-56 -24 640 284" role="img" aria-labelledby="curvecap"></svg>
+          <p class="tip" id="tip" aria-live="polite">Tap a marker to list those sūtras; move along the curve to read any rank.</p>
+        </div>
+        <div class="list">
+          <div class="pills" id="listpick" role="group" aria-label="Which sūtras"></div>
+          <div class="keys"><span><i class="kd w"></i>builds the word</span><span><i class="kd s"></i>joins words (sandhi)</span><span id="keysum"></span></div>
+          <div class="chips" id="chips"></div>
+        </div>
+      </div>
+      <p class="note" id="curvecap" style="margin-top:12px"></p>
+    </section>
+
+    <section>
+      <h2>Where they sit in the Aṣṭādhyāyī</h2>
+      <p class="sub">Every sūtra in Pāṇini's own order: eight adhyāyas down, four pādas across, one square each, read left to right. Tap a square.</p>
+      <div class="legend">
+        <span><i class="sw none"></i>not used in these texts</span>
+        <span><i class="sw hatch"></i>not traced yet: compounds (2.1–2.2) and derived nouns (4.2–5.4)</span>
+        <span id="bklegend"><i class="sw bk"></i>bookkeeping, set aside</span>
+        <span>1 verse <i class="ramp"></i> every verse</span>
+      </div>
+      <div class="mapbox">
+        <div>
+          <canvas id="map" role="img" aria-label="The Aṣṭādhyāyī's sūtras in order, coloured by how many verses use each"></canvas>
+          <form class="find" id="find"><label for="q">Find a sūtra</label><input id="q" placeholder="6.1.69" inputmode="decimal" autocomplete="off"><button class="pill" type="submit">Show</button><span id="findmsg" class="note"></span></form>
+        </div>
+        <aside class="panel" id="panel" aria-live="polite"></aside>
+      </div>
+    </section>
+
+    <section>
+      <h2>What each text leans on</h2>
+      <p class="sub">The sūtras each text uses most above the other seven: the share of its verses, against the share in the rest of the Library.</p>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <section class="sources">
+      <p><strong>How this is counted.</strong> A sūtra counts once for each verse it works in. Word derivations come from Vidyut (Ambuda), kept where its analysis agrees with the Digital Corpus of Sanskrit. Sandhi sūtras are those cited for each kind of join; the citations were written by AI and have not yet been reviewed by a person, and one citation covers every join of its kind. Joins the sandhi tracer could not rebuild, and Mahābhārata lines shown from the BORI critical edition (which have no word analysis), are not counted.</p>
+      <p>Compounds and derived nouns start from the corpus's own stems, so the sūtras that form them (2.1–2.2, 4.2–5.4) are not reached yet. Their squares are hatched rather than grey.</p>
+      <p>Sūtra text: Vidyut's sūtrapāṭha. Links go to <a href="https://ashtadhyayi.com/">ashtadhyayi.com</a>.</p>
+    </section>
+  </main>
+</div>
+<script>
+(async () => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
+  const [ST, IA, DV] = await Promise.all([get("/data/sutra-stats.json"), get("/data/sutras.json"), get("/data/sutras-deva.json")]);
+  const key = s => s.split(".").map(Number);
+  const ALL = Object.keys(IA).sort((a, b) => { const x = key(a), y = key(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });
+  const SANDHI = new Set(ST.sandhi);
+  // Bookkeeping: adhyāya 1 (definitions, marker letters, how rules apply) and a few
+  // naming rules elsewhere. They run in nearly every derivation and swamp the rest.
+  const BKX = new Set(["8.4.68", "3.4.113", "3.4.114", "2.3.1", "2.3.48", "2.3.49"]);
+  const isBk = s => s.startsWith("1.") || BKX.has(s);
+  const HATCH = new Set(["2.1", "2.2", "4.2", "4.3", "4.4", "5.1", "5.2", "5.3", "5.4"]);
+  const GLOSS = {
+    "4.1.2": "the noun case endings", "3.4.78": "the verb endings", "6.1.107": "a + am → am (rāmam)", "6.1.87": "a + i/u → e/o",
+    "6.1.101": "like vowels merge into a long one", "8.2.66": "final s → r, on its way to visarga", "8.3.23": "final m → ṃ before a consonant",
+    "6.1.97": "a + a → a (bhava + anti → bhavanti)", "8.3.111": "word-initial s stays s", "3.1.68": "the -a- of the present stem (bhav-a-ti)",
+    "7.1.24": "neuter a-stems take -m (phalam)", "8.4.59": "a final ṃ may become the next consonant's nasal", "7.1.12": "a-stem endings -ena, -āt, -sya",
+    "8.2.39": "final consonant becomes voiced", "7.2.102": "pronoun stems end in a (sa, tam)", "8.3.15": "r/s → visarga before a pause or voiceless sound",
+    "8.4.56": "final consonant may go voiceless at a pause", "8.3.34": "visarga → s before t", "2.4.82": "indeclinables drop their ending",
+    "3.2.123": "present tense for present time", "6.1.69": "vocative drops -s: “O Arjuna!”", "3.4.79": "middle-voice endings in -e (labhate)",
+    "7.1.23": "neuter drops the nom./acc. singular ending", "7.2.90": "forms of “I” and “you”", "4.1.4": "feminine -ā (kāntā)",
+    "6.1.68": "nominative -s dropped (kanyā, nadī)", "8.3.24": "n/m → ṃ inside a word", "8.4.58": "ṃ → the next consonant's nasal",
+    "3.2.115": "the perfect: past out of sight", "3.4.115": "perfect endings", "6.1.8": "reduplication in the perfect (jagāma)",
+    "8.4.40": "s/t → ś/c next to a palatal", "3.4.100": "past endings drop -i (abhavat)", "7.2.87": "mām, tvām", "6.1.114": "-as → -o before a voiced sound",
+    "6.1.77": "i/u → y/v before a vowel", "6.1.109": "e/o + a → e/o' (avagraha)", "8.4.63": "ś → ch after a stop", "8.3.17": "visarga → y, then dropped, after ā",
+  };
+  const TX = ST.texts, TITLE = Object.fromEntries(TX.map(t => [t.slug, t.title]));
+  let sel = "all", hideBk = true, listMode = "h", cur = null;
+
+  const pick = () => {
+    if (sel !== "all") return { c: ST.counts[sel], n: TX.find(t => t.slug === sel).n };
+    const c = {}; let n = 0;
+    for (const t of TX) { n += t.n; for (const [s, k] of Object.entries(ST.counts[t.slug])) c[s] = (c[s] || 0) + k; }
+    return { c, n };
+  };
+  const fmt = x => x.toLocaleString("en-IN");
+  const pct = x => x >= 10 ? Math.round(x) + "%" : x >= 1 ? x.toFixed(0) + "%" : x > 0 ? "<1%" : "0%";
+
+  // text picker
+  $("texts").innerHTML = [`<button class="pill" data-t="all">All ${TX.length} texts</button>`,
+    ...[...TX].sort((a, b) => b.n - a.n).map(t => `<button class="pill" data-t="${t.slug}">${esc(t.title)}</button>`)].join("");
+  $("texts").onclick = e => { const b = e.target.closest("[data-t]"); if (b) { sel = b.dataset.t; draw(); } };
+  $("bk").onchange = e => { hideBk = e.target.checked; draw(); };
+  $("listpick").onclick = e => { const b = e.target.closest("[data-m]"); if (b) { listMode = b.dataset.m; drawList(); } };
+  const nBk = ALL.filter(isBk).length;
+  $("bknote").textContent = `Bookkeeping rules are the definitions, marker-letter rules and rules about how rules apply (most of adhyāya 1, e.g. 1.4.14 “what ends in an ending is a word”, 1.3.9 “markers drop”). They run in nearly every word, so they are left out of the counts while this is ticked (${nBk} of the 3,983).`;
+
+  let D; // current derived data
+  function derive() {
+    const { c, n } = pick();
+    const ranked = Object.entries(c).filter(([s]) => !(hideBk && isBk(s))).sort((a, b) => b[1] - a[1]);
+    const tot = ranked.reduce((a, [, k]) => a + k, 0);
+    let acc = 0, h = 0, e = 0; const cum = ranked.map(([, k], i) => { acc += k; if (!h && acc >= tot * .5) h = i + 1; if (!e && acc >= tot * .8) e = i + 1; return acc / tot; });
+    D = { c, n, ranked, cum, h, e };
+  }
+
+  function draw() {
+    derive();
+    for (const b of $("texts").children) b.setAttribute("aria-pressed", String(b.dataset.t === sel));
+    $("bklegend").hidden = !hideBk;
+    const used = Object.keys(D.c).length;
+    $("stats").innerHTML = [[fmt(used), "of 3,983 sūtras at work"], [D.h, "do half the work"], [D.e, "do 80%"], [fmt(D.n), "verses counted"]]
+      .map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join("");
+    $("worksub").textContent = `Of every time a sūtra is at work in a verse, ${D.h} sūtras account for half and ${D.e} for 80%. The other ${fmt(D.ranked.length - D.e)} are the long tail, like rare roots.`;
+    drawCurve(); drawList(); drawMap(); if (cur) showPanel(cur); else showPanel(D.ranked.find(([s]) => s === "6.1.69") ? "6.1.69" : D.ranked[0][0]);
+  }
+
+  // curve: cumulative share of uses against sūtras ranked by use
+  const W = 560, H = 200;
+  function drawCurve() {
+    const { cum, h, e } = D, n = cum.length, X = i => W * i / n, Y = v => H - H * v;
+    const pts = cum.map((v, i) => `${X(i + 1).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+    const head = cum.slice(0, h).map((v, i) => `${X(i + 1).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+    $("curve").innerHTML = `
+      <line class="axis" x1="0" y1="${H}" x2="${W}" y2="${H}"/><line class="axis" x1="0" y1="0" x2="0" y2="${H}"/>
+      <polygon class="head" points="0,${H} ${head} ${X(h)},${H}"/>
+      <line x1="${X(h)}" y1="${H}" x2="${X(h)}" y2="${Y(cum[h - 1])}" stroke="var(--turmeric)" stroke-width="2"/>
+      <line x1="${X(e)}" y1="${H}" x2="${X(e)}" y2="${Y(cum[e - 1])}" stroke="var(--h1)" stroke-width="2" stroke-dasharray="5 4"/>
+      <polyline class="line" points="0,${H} ${pts}"/>
+      <circle id="hover" r="5" fill="var(--indigo)" visibility="hidden"/>
+      <g class="mk" data-m="h" tabindex="0" role="button" aria-label="List the ${h} sūtras that do half the work"><circle cx="${X(h)}" cy="${Y(cum[h - 1])}" r="14" fill="transparent"/><circle cx="${X(h)}" cy="${Y(cum[h - 1])}" r="9" fill="var(--turmeric)" stroke="var(--leaf)" stroke-width="3"/>
+        <text class="lab-h" x="${X(h) + 14}" y="${Y(cum[h - 1]) + 30}" font-size="20">${h}: half</text></g>
+      <g class="mk" data-m="e" tabindex="0" role="button" aria-label="List the ${e} sūtras that do 80% of the work"><circle cx="${X(e)}" cy="${Y(cum[e - 1])}" r="14" fill="transparent"/><circle cx="${X(e)}" cy="${Y(cum[e - 1])}" r="7" fill="var(--leaf)" stroke="var(--indigo)" stroke-width="3"/>
+        <text class="lab-e" x="${X(e) + 14}" y="${Y(cum[e - 1]) - 10}" font-size="20">${e}: 80%</text></g>
+      <text x="-40" y="${H + 6}" font-size="18">0</text><text x="-52" y="${H / 2 + 6}" font-size="18">50%</text><text x="-56" y="6" font-size="18">100%</text>
+      <text x="0" y="${H + 34}" font-size="18">sūtras, most used first →</text><text x="${W}" y="${H + 34}" font-size="18" text-anchor="end">${fmt(n)}</text>`;
+    $("curvecap").textContent = `The curve adds up uses sūtra by sūtra, most used first: it rises steeply, then flattens into a long tail.`;
+    const svg = $("curve");
+    for (const g of svg.querySelectorAll(".mk")) {
+      const go = () => { listMode = g.dataset.m; drawList(); };
+      g.onclick = go; g.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(); } };
+    }
+    svg.onpointermove = ev => {
+      const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY;
+      const q = p.matrixTransform(svg.getScreenCTM().inverse());
+      const i = Math.max(0, Math.min(n - 1, Math.round(q.x / W * n) - 1));
+      const hv = $("hover"); hv.setAttribute("cx", X(i + 1)); hv.setAttribute("cy", Y(cum[i])); hv.setAttribute("visibility", "visible");
+      const s = D.ranked[i][0];
+      $("tip").innerHTML = `#${i + 1} <b>${s}</b> <span style="font-family:var(--font-display)">${esc(DV[s] || "")}</span> · in ${pct(100 * D.ranked[i][1] / D.n)} of verses · the top ${i + 1} cover ${Math.round(cum[i] * 100)}% of uses`;
+    };
+    svg.onpointerleave = () => $("hover").setAttribute("visibility", "hidden");
+  }
+
+  function drawList() {
+    const k = listMode === "h" ? D.h : D.e;
+    $("listpick").innerHTML = `<button class="pill" data-m="h" aria-pressed="${listMode === "h"}">The ${D.h} that do half</button><button class="pill" data-m="e" aria-pressed="${listMode === "e"}">The ${D.e} that do 80%</button>`;
+    const items = D.ranked.slice(0, k);
+    $("keysum").textContent = `${items.filter(([s]) => SANDHI.has(s)).length} of ${k} are sandhi · % = share of verses · tap one to see it`;
+    $("chips").innerHTML = items.map(([s, c]) => `<button class="chip" data-s="${s}" title="${esc(GLOSS[s] || IA[s])}"${s === cur ? ' aria-current="true"' : ""}><i class="kd ${SANDHI.has(s) ? "s" : "w"}"></i><span class="no">${s}</span><span class="dv">${esc(DV[s])}</span><span class="pc">${pct(100 * c / D.n)}</span></button>`).join("");
+  }
+  $("chips").onclick = e => { const b = e.target.closest("[data-s]"); if (b) { showPanel(b.dataset.s); $("map").scrollIntoView({ behavior: "smooth", block: "center" }); } };
+
+  // map
+  const pada = new Map();
+  for (const s of ALL) { const [a, p] = key(s); const k = `${a}.${p}`; if (!pada.has(k)) pada.set(k, []); pada.get(k).push(s); }
+  const PER = 26; let geom = [];
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const hex = c => { c = c.replace("#", ""); return [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16)); };
+  let st;
+  function heat(t) {
+    t = Math.max(0, Math.min(1, t)); const x = t * 3, i = Math.min(2, Math.floor(x)), f = x - i;
+    return `rgb(${st[i].map((v, j) => Math.round(v + (st[i + 1][j] - v) * f)).join(",")})`;
+  }
+  function drawMap() {
+    const cv = $("map"), w = cv.parentElement.clientWidth, dpr = window.devicePixelRatio || 1;
+    const cols = w >= 760 ? 4 : w >= 420 ? 2 : 1, lab = 20, gap = cols > 1 ? 14 : 0;
+    const bw = Math.floor((w - lab - gap * (cols - 1)) / cols), P = bw / PER, C = Math.max(1, P - Math.max(1, P * .18));
+    let y = 18; geom = []; const heads = [];
+    for (let a = 1; a <= 8; a++) {
+      heads.push(y);
+      for (let r = 0; r < 4 / cols; r++) {
+        let rowsH = 0;
+        for (let c = 0; c < cols; c++) {
+          const p = r * cols + c + 1, list = pada.get(`${a}.${p}`) || [], x0 = lab + c * (bw + gap);
+          if (cols < 4) geom.push({ label: `${a}.${p}`, x: x0, y: y });
+          list.forEach((s, i) => geom.push({ s, x: x0 + (i % PER) * P, y: y + (cols < 4 ? 14 : 0) + Math.floor(i / PER) * P, hatch: HATCH.has(`${a}.${p}`) }));
+          rowsH = Math.max(rowsH, Math.ceil(list.length / PER) * P + (cols < 4 ? 14 : 0));
+        }
+        y += rowsH + 6;
+      }
+      y += 12;
+    }
+    cv.width = Math.round(w * dpr); cv.height = Math.round(y * dpr); cv.style.height = y + "px";
+    const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, y);
+    g.font = `12px ${css("--font-ui")}`; g.fillStyle = css("--muted");
+    if (cols === 4) for (let p = 1; p <= 4; p++) g.fillText(`pāda ${p}`, lab + (p - 1) * (bw + gap), 11);
+    heads.forEach((hy, i) => g.fillText(String(i + 1), 2, hy + (cols === 4 ? 10 : 24)));
+    st = ["--h0", "--h1", "--h2", "--h3"].map(v => hex(css(v)));
+    const ln = Math.log(Math.max(2, D.n)), none = css("--cell-none"), hb = css("--hatch-bg"), hl = css("--hatch"), bkc = css("--h1");
+    for (const q of geom) {
+      if (q.label) { g.fillStyle = css("--muted"); g.fillText(`pāda ${q.label}`, q.x, q.y + 10); continue; }
+      const k = D.c[q.s] || 0;
+      if (hideBk && isBk(q.s) && k) { g.strokeStyle = bkc; g.lineWidth = 1; g.strokeRect(q.x + .5, q.y + .5, C - 1, C - 1); continue; }
+      if (!k && q.hatch) {
+        g.fillStyle = hb; g.fillRect(q.x, q.y, C, C);
+        if (C >= 5) { g.strokeStyle = hl; g.lineWidth = 1; g.beginPath(); g.moveTo(q.x, q.y + C); g.lineTo(q.x + C, q.y); g.stroke(); }
+        continue;
+      }
+      g.fillStyle = k ? heat(Math.log(k) / ln) : none; g.fillRect(q.x, q.y, C, C);
+    }
+    const hit = cur && geom.find(q => q.s === cur);
+    if (hit) { g.strokeStyle = css("--turmeric"); g.lineWidth = 2.5; g.strokeRect(hit.x - 2.5, hit.y - 2.5, C + 5, C + 5); }
+    cv._C = C;
+  }
+  $("map").onclick = ev => {
+    const r = $("map").getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top, C = $("map")._C, pad = 2;
+    const q = geom.find(q => q.s && x >= q.x - pad && x <= q.x + C + pad && y >= q.y - pad && y <= q.y + C + pad);
+    if (q) { showPanel(q.s); if (matchMedia("(max-width: 860px)").matches) $("panel").scrollIntoView({ behavior: "smooth", block: "start" }); }
+  };
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawMap, 120); });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawMap);
+  $("find").onsubmit = e => {
+    e.preventDefault(); const s = $("q").value.trim().replace(/[।|\s]+/g, ".").replace(/^\.|\.$/g, "");
+    if (IA[s]) { $("findmsg").textContent = ""; showPanel(s); } else $("findmsg").textContent = "No sūtra with that number.";
+  };
+
+  // panel
+  async function showPanel(s) {
+    cur = s; drawMap();
+    for (const b of $("chips").children) b.dataset.s === s ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current");
+    const [a, p, n] = key(s);
+    const rows = [...TX].map(t => ({ t, k: ST.counts[t.slug][s] || 0 })).sort((x, y) => y.k / y.t.n - x.k / x.t.n);
+    const max = Math.max(...rows.map(r => r.k / r.t.n), .0001);
+    const kind = SANDHI.has(s) ? "joins words (sandhi)" : isBk(s) ? "bookkeeping" : "builds the word";
+    const k = D.c[s] || 0;
+    $("panel").innerHTML = `<div class="no">${s} · ${kind}</div><div class="dv">${esc(DV[s])}</div><div class="ia">${esc(IA[s])}</div>
+      ${GLOSS[s] ? `<p>${esc(GLOSS[s])}</p>` : ""}
+      <p>${k ? `At work in ${fmt(k)} of ${fmt(D.n)} verses (${pct(100 * k / D.n)}).` : HATCH.has(`${a}.${p}`) ? "Not reached yet: this section's derivations aren't traced." : "Not at work in any verse counted here."}</p>
+      <div class="eyebrow">Share of verses</div>
+      <div class="bars">${rows.map(r => `<span>${esc(r.t.title)}</span><div class="bar"><i style="width:${(100 * r.k / r.t.n / max).toFixed(1)}%"></i></div><span class="v">${pct(100 * r.k / r.t.n)}</span>`).join("")}</div>
+      <div class="ex" id="ex"></div>
+      <a href="https://ashtadhyayi.com/sutraani/${a}/${p}/${n}" target="_blank" rel="noopener">${s} on ashtadhyayi.com</a>`;
+    if (!Object.keys(D.c).length || !(rows.some(r => r.k))) return;
+    try {
+      const ex = await get(`/data/sutra-verses/${s}.json`);
+      if (cur !== s) return;
+      const order = sel === "all" ? rows.map(r => r.t.slug) : [sel];
+      $("ex").innerHTML = `<div class="eyebrow">Verses</div>` + order.filter(t => ex[t]).map(t =>
+        `<div><b>${esc(TITLE[t])}</b>${ex[t].slice(0, 8).map(id => `<a href="/#${t}-${id}">${id}</a>`).join("")}</div>`).join("");
+    } catch (e) { /* no verse list for this sūtra */ }
+  }
+
+  // what each text leans on
+  const tot = {}; let N = 0;
+  for (const t of TX) { N += t.n; for (const [s, k] of Object.entries(ST.counts[t.slug])) tot[s] = (tot[s] || 0) + k; }
+  $("cards").innerHTML = [...TX].sort((a, b) => b.n - a.n).map(t => {
+    const c = ST.counts[t.slug], rn = N - t.n;
+    const top = Object.entries(c).filter(([s, k]) => !isBk(s) && k >= 5)
+      .map(([s, k]) => ({ s, a: k / t.n, b: ((tot[s] || 0) - k) / rn })).sort((x, y) => (y.a - y.b) - (x.a - x.b)).slice(0, 3);
+    return `<div class="card"><h3>${esc(t.title)}</h3><div class="m">${fmt(t.n)} verses</div>${top.map(r =>
+      `<button class="lean" data-s="${r.s}"><span class="no">${r.s}</span><span class="v"><b>${pct(100 * r.a)}</b> <small>vs ${pct(100 * r.b)}</small></span><span class="t" style="grid-column:1/-1">${GLOSS[r.s] ? esc(GLOSS[r.s]) : `<span>${esc(DV[r.s])}</span>`}</span></button>`).join("")}</div>`;
+  }).join("");
+  $("cards").onclick = e => { const b = e.target.closest("[data-s]"); if (b) { showPanel(b.dataset.s); $("map").scrollIntoView({ behavior: "smooth", block: "center" }); } };
+
+  draw();
+})().catch(e => { document.querySelector("main").insertAdjacentHTML("beforeend", `<p class="note">The counts could not be loaded. Please reload the page.</p>`); console.error(e); });
+</script>
+</body>
+</html>
