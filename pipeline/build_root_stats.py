@@ -257,9 +257,13 @@ def main():
         senses = [s for s in senses if s.startswith("to ")]  # English verb senses only (drops German/Hindi notes)
         return "; ".join(dict.fromkeys(senses))[:400]
 
+    def shown(x):  # Vidyut's form for a class-10 root keeps the -i of ṇic (pūji); show the root (pūj)
+        f = x["f"] or ""
+        return f[:-1] if x["g"] == 10 and f.endswith("i") and len(f) > 2 else f
+
     out = {"texts": [{"slug": t["slug"], "title": t["title"], "n": nforms[t["slug"]]} for t in texts],
            "gana": GANA,
-           "dp": [[x["code"], x["f"] or "", x["up"], x["artha"]] for x in dp],
+           "dp": [[x["code"], shown(x), x["up"], x["artha"]] for x in dp],
            "roots": {}, "apart": sum(apart.values()), "unmatched": sum(unmatched.values()),
            "lakara": {s: dict(c) for s, c in text_lak.items()}, "slots": {s: dict(c) for s, c in text_slot.items()}}
     for i in sorted(per, key=lambda i: -sum(per[i].values())):
