@@ -23,7 +23,8 @@ Needs data/dcs-repo with dcs/data/conllu/lookup (fetched here if missing) and vi
 Writes
   web/data/root-stats.json          the Dhātupāṭha, and per root: uses in each text,
                                     English (DCS), commonest forms, kinds of form
-  web/data/root-verses/<code>.json  up to 40 verse ids per text for each root
+  web/data/root/<code>.json         per root, by text: verses (up to 40), finite forms by
+                                    lakāra, the attested paradigm, and prefixes
 """
 import csv
 import glob
@@ -61,6 +62,19 @@ def iast(s):
 
 def norm(u):  # aupadeśika spelling without accents, for matching Vidyut's step text
     return re.sub("[॒̭̱॑]", "", u).replace("m̐", "̐")
+
+
+LAKARA = {"present": "present", "past": "past", "perfect": "past", "aorist": "past", "imperfect": "imperfect",
+          "imperative": "imperative", "optative": "optative", "future": "future"}
+
+
+def lakara(en):  # the corpus labels the perfect and the aorist alike as "past"
+    return LAKARA.get(en.split(",")[0].strip(), "other")
+
+
+def slot(en):  # "3|singular" for a finite verb's person and number
+    m = re.search(r"(\d)\w\w person, (singular|dual|plural)", en)
+    return f"{m.group(1)}|{m.group(2)}" if m else None
 
 
 def kind(en):
@@ -167,12 +181,12 @@ def main():
             stems = {r[:-2]}
             if r[:-2].endswith("p"):
                 stems.add(r[:-3])
-            for b in list(stems):
+            for b in sorted(stems):
                 for a, z in (("ā", "a"), ("e", "i"), ("o", "u"), ("ār", "ṛ"), ("ar", "ṛ"), ("ī", "i"), ("ū", "u"),
                              ("āv", "u"), ("āv", "ū"), ("āy", "ai")):
                     if a in b:
                         stems.add(b[::-1].replace(a[::-1], z[::-1], 1)[::-1])
-            for b in sorted(stems, key=len, reverse=True):
+            for b in sorted(stems, key=lambda x: (-len(x), x)):
                 out += [b + "i", b] + ([b[:-1] + "ṝ"] if b.endswith("ṛ") else [])
         return out
 
@@ -190,6 +204,11 @@ def main():
     per, forms, kinds, lemmas = defaultdict(Counter), defaultdict(Counter), defaultdict(Counter), defaultdict(Counter)
     verses = defaultdict(lambda: defaultdict(list))
     nforms, apart, unmatched = {}, Counter(), Counter()
+    text_lak, text_slot = defaultdict(Counter), defaultdict(Counter)
+    lak = defaultdict(lambda: defaultdict(Counter))
+    lak_forms = defaultdict(lambda: defaultdict(lambda: defaultdict(Counter)))
+    para = defaultdict(lambda: defaultdict(lambda: defaultdict(Counter)))
+    pref = defaultdict(Counter)
     for t in texts:
         slug, n = t["slug"], 0
         idx = os.path.join(DATA, slug, "index.json")
@@ -204,6 +223,10 @@ def main():
                     if not k or not w.get("l"):
                         continue
                     n += 1
+                    if k == "Fin":
+                        text_lak[slug][lakara(en)] += 1
+                        if slot(en):
+                            text_slot[slug][slot(en)] += 1
                     r = root_of(w["l"])
                     i = entry(r) if r else None
                     if i is None:
@@ -213,6 +236,13 @@ def main():
                     forms[i][w["f"]] += 1
                     kinds[i][k] += 1
                     lemmas[i][r] += 1
+                    pref[i][prefixed.get(w["l"], "")] += 1
+                    if k == "Fin":
+                        lk = lakara(en)
+                        lak[i][slug][lk] += 1
+                        lak_forms[i][slug][lk][w["f"]] += 1
+                        if slot(en) and lk != "other":
+                            para[i][slug][f"{lk}|{slot(en)}"][w["f"]] += 1
                     if i not in seen and len(verses[i][slug]) < PER_TEXT:
                         verses[i][slug].append(v["id"])
                     seen.add(i)
@@ -230,18 +260,25 @@ def main():
     out = {"texts": [{"slug": t["slug"], "title": t["title"], "n": nforms[t["slug"]]} for t in texts],
            "gana": GANA,
            "dp": [[x["code"], x["f"] or "", x["up"], x["artha"]] for x in dp],
-           "roots": {}, "apart": sum(apart.values()), "unmatched": sum(unmatched.values())}
+           "roots": {}, "apart": sum(apart.values()), "unmatched": sum(unmatched.values()),
+           "lakara": {s: dict(c) for s, c in text_lak.items()}, "slots": {s: dict(c) for s, c in text_slot.items()}}
     for i in sorted(per, key=lambda i: -sum(per[i].values())):
         out["roots"][dp[i]["code"]] = {"t": dict(per[i]), "en": english(i), "forms": forms[i].most_common(8),
                                       "k": dict(kinds[i]), "via": [r for r, _ in lemmas[i].most_common(4)]}
     json.dump(out, open(os.path.join(DATA, "root-stats.json"), "w", encoding="utf-8"),
               ensure_ascii=False, separators=(",", ":"))
-    vdir = os.path.join(DATA, "root-verses")
+    vdir = os.path.join(DATA, "root")
     os.makedirs(vdir, exist_ok=True)
     for f in os.listdir(vdir):
         os.remove(os.path.join(vdir, f))
-    for i, by in verses.items():
-        json.dump(by, open(os.path.join(vdir, f"{dp[i]['code']}.json"), "w", encoding="utf-8"), separators=(",", ":"))
+    for i in per:
+        detail = {"v": verses[i],
+                  "lak": {s: dict(c) for s, c in lak[i].items()},
+                  "lf": {s: {l: c.most_common(3) for l, c in by.items()} for s, by in lak_forms[i].items()},
+                  "para": {s: {cell: [sum(c.values()), c.most_common(3)] for cell, c in by.items()} for s, by in para[i].items()},
+                  "pref": pref[i].most_common(12)}
+        json.dump(detail, open(os.path.join(vdir, f"{dp[i]['code']}.json"), "w", encoding="utf-8"),
+                  ensure_ascii=False, separators=(",", ":"))
     total = sum(sum(c.values()) for c in per.values())
     print(f"{len(per)} roots of {len(dp)}; {total} forms traced, {out['apart']} desiderative/denominative apart, "
           f"{out['unmatched']} without a Dhātupāṭha entry")

@@ -145,6 +145,46 @@ h2 { font-family: var(--font-display); font-weight: 400; font-size: var(--step-3
 .chip .en { font-size: .8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0 }
 .chip .dv { flex: none }
 .forms { font-family: var(--font-display); font-style: italic; font-size: .92rem; margin: 0 }
+.lk { display: flex; flex-direction: column; gap: 14px; margin-top: 14px }
+.lkrow { display: flex; flex-direction: column; gap: 4px }
+.lkrow.few { opacity: .5 }
+.lkhead { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; font-size: .9rem }
+.lkhead b { font-size: 1rem }
+.lkhead span { color: var(--muted) }
+.lkbar { display: flex; border-radius: 5px; overflow: hidden; min-height: 26px }
+.lkbar > div { display: flex; align-items: center; justify-content: center; color: #fff; font-size: .78rem; white-space: nowrap; overflow: hidden; cursor: default }
+.lkthin { display: flex; align-items: center; gap: 8px; font-size: .74rem; color: var(--muted) }
+.lkthin span { width: 6.5em; flex: none }
+.lkthin .lkbar { min-height: 8px; flex: 1; opacity: .6; border-radius: 3px }
+.lklegend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .85rem; margin-top: 12px }
+.lklegend span { display: inline-flex; align-items: center; gap: 6px }
+.lklegend b { font-weight: 600 } .lklegend em { color: var(--muted); font-style: normal }
+.lksw { width: 12px; height: 12px; border-radius: 3px; display: inline-block }
+.slots { display: grid; grid-template-columns: 2.6em repeat(3, minmax(0, 1fr)); gap: 4px; max-width: 280px; font-size: .85rem }
+.slots .h { color: var(--muted); text-align: center; font-size: .78rem }
+.slots .c { height: 32px; border-radius: 5px; display: flex; align-items: center; justify-content: center }
+.twocol { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; margin-top: 18px }
+#rootview { display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 12px }
+.rvhead { display: flex; align-items: flex-end; gap: 22px; flex-wrap: wrap }
+.rvhead .big { font-family: var(--font-display); font-size: 3.6rem; line-height: 1 }
+.rvhead .ia2 { font-family: var(--font-display); font-style: italic; font-size: 1.3rem; color: var(--muted) }
+.box { border: 1px solid var(--rule); border-radius: 14px; background: var(--leaf); padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0 }
+.para { display: grid; grid-template-columns: 5.4em repeat(9, minmax(0, 1fr)); gap: 4px }
+.para .h { font-size: .72rem; color: var(--muted); text-align: center; align-self: end }
+.para .r { font-size: .82rem; line-height: 1.15 } .para .r i { font-family: var(--font-display); color: var(--muted); font-size: .78rem }
+.para .c { min-height: 46px; border-radius: 5px; padding: 3px 4px; display: flex; flex-direction: column; justify-content: center; font-size: .72rem; line-height: 1.2; overflow: hidden }
+.para .c b { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: .85rem; overflow-wrap: anywhere }
+.para .c.e { border: 1px dashed var(--rule) }
+.prefs { display: grid; grid-template-columns: 8em minmax(0, 1fr) 3.4em; gap: 5px 8px; align-items: center; font-size: .85rem }
+.prefs .p { font-family: var(--font-display); font-style: italic }
+.prefs .v { text-align: right; color: var(--muted) }
+.kbar { display: flex; border-radius: 4px; overflow: hidden; height: 18px }
+.rvside { display: flex; flex-direction: column; gap: 16px }
+#ftip { position: fixed; z-index: 20; max-width: min(340px, calc(100vw - 24px)); background: var(--ink); color: var(--leaf); border-radius: 8px; padding: 8px 12px;
+  font-size: .85rem; line-height: 1.4; pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,.25) }
+#ftip i { font-family: var(--font-display) }
+@media (max-width: 860px) { .twocol { grid-template-columns: minmax(0, 1fr) } .para { grid-template-columns: 4.2em repeat(9, minmax(0, 1fr)) } .para .c b { font-size: .7rem } .para .c { font-size: .62rem; padding: 2px } }
+@media (max-width: 560px) { .para .c b { display: none } .para .c { min-height: 30px; align-items: center } }
 </style>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -164,6 +204,18 @@ h2 { font-family: var(--font-display); font-weight: 400; font-size: var(--step-3
     <div class="controls"><div class="pills" id="texts" role="group" aria-label="Text"></div></div>
     <div class="stats" id="stats"></div>
     <p class="note" id="mix"></p>
+
+    <section>
+      <h2>How each text tells time</h2>
+      <p class="sub">Every finite verb by lakāra, one bar per text. Hover or tap a segment for its count and commonest forms.</p>
+      <div class="lklegend" id="lklegend"></div>
+      <div class="twocol">
+        <div class="lk" id="lktexts"></div>
+        <div class="box"><div class="eyebrow">Who speaks to whom</div><p class="note" id="slotcap"></p><div class="slots" id="slots"></div>
+          <p class="note">Person and number of finite verbs. Pick a text above to see its own.</p></div>
+      </div>
+      <p class="note" style="margin-top:12px">The corpus labels the perfect (<i>babhūva</i>) and the aorist (<i>abhūt</i>) alike as past, so they share one colour here.</p>
+    </section>
 
     <section>
       <h2>A few roots do most of the work</h2>
@@ -196,6 +248,8 @@ h2 { font-family: var(--font-display); font-weight: 400; font-size: var(--step-3
         <aside class="panel" id="panel" aria-live="polite"></aside>
       </div>
     </section>
+
+    <section id="rootview" aria-live="polite"></section>
 
     <section>
       <h2>What each text leans on</h2>
@@ -239,7 +293,91 @@ h2 { font-family: var(--font-display); font-weight: 400; font-size: var(--step-3
     }
     return out + (prevC ? "्" : "");
   }
-  let sel = "all", listMode = "h", cur = null, D;
+  let sel = "all", listMode = "h", cur = null, D, ready = false;
+  // lakāras: the corpus's tense/mood labels, with the perfect and aorist together as "past"
+  const LKS = [["present", "laṭ", "Present", "#333f99"], ["past", "liṭ/luṅ", "Past (perfect or aorist)", "#7a5200"], ["imperfect", "laṅ", "Imperfect", "#b07800"],
+    ["imperative", "loṭ", "Imperative", "#2d7a57"], ["optative", "vidhiliṅ", "Optative", "#8f4fa8"], ["future", "lṛṭ/luṭ", "Future", "#c2553a"], ["other", "", "Other (injunctive, conditional…)", "#8a8ea3"]];
+  const LKN = Object.fromEntries(LKS.map(([k, lk, lab]) => [k, lk ? `${lab} (${lk})` : lab]));
+  const sum = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
+  const hashFor = code => { const f = BY[code].f; return DP.filter(d => d.f === f).length === 1 ? f : SHORT(code); };
+  // tooltip: hover with a mouse, tap on a phone
+  const ftip = document.createElement("div"); ftip.id = "ftip"; ftip.hidden = true; document.body.appendChild(ftip);
+  const showTip = (el, x, y) => { ftip.innerHTML = el.dataset.tip; ftip.hidden = false;
+    const w = ftip.offsetWidth, h = ftip.offsetHeight; ftip.style.left = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)) + "px"; ftip.style.top = (y - h - 12 < 8 ? y + 18 : y - h - 12) + "px"; };
+  let tipTimer;
+  document.addEventListener("pointermove", e => { const el = e.target.closest("[data-tip]"); if (el && e.pointerType === "mouse") showTip(el, e.clientX, e.clientY); else if (e.pointerType === "mouse") ftip.hidden = true; });
+  document.addEventListener("click", e => { const el = e.target.closest("[data-tip]"); if (el) { showTip(el, e.clientX, e.clientY); clearTimeout(tipTimer); tipTimer = setTimeout(() => ftip.hidden = true, 3500); } else ftip.hidden = true; });
+  addEventListener("scroll", () => { ftip.hidden = true; }, { passive: true });
+  function lkBar(counts, forms, of) {
+    const n = sum(counts);
+    return LKS.filter(([k]) => counts[k]).map(([k, lk, lab, col]) => {
+      const v = counts[k], w = 100 * v / n, fs = (forms && forms[k] || []).map(([f, c]) => `${esc(f)} ${fmt(c)}`).join(", ");
+      const txt = w >= 11 ? `${lk || "other"} ${Math.round(w)}%` : w >= 6 ? `${Math.round(w)}%` : "";
+      return `<div style="width:${w.toFixed(2)}%;background:${col}" data-tip="<b>${esc(LKN[k])}</b>: ${fmt(v)} of ${fmt(n)} ${of} (${pct(w)})${fs ? `<br><i>${fs}</i>` : ""}">${txt}</div>`;
+    }).join("");
+  }
+  $("lklegend").innerHTML = LKS.map(([, lk, lab, col]) => `<span><i class="lksw" style="background:${col}"></i><b>${lk || "other"}</b> <em>${esc(lab)}</em></span>`).join("");
+  const presentShare = s => (ST.lakara[s].present || 0) / sum(ST.lakara[s]);
+  const LKORDER = [...TX].filter(t => ST.lakara[t.slug]).sort((a, b) => presentShare(b.slug) - presentShare(a.slug)).map(t => t.slug);
+  function drawLakara() {
+    $("lktexts").innerHTML = LKORDER.map(s => `<div class="lkrow"${sel !== "all" && sel !== s ? ' style="opacity:.45"' : ""}><div class="lkhead"><b>${esc(TITLE[s])}</b><span>${fmt(sum(ST.lakara[s]))} finite verbs</span></div><div class="lkbar">${lkBar(ST.lakara[s], null, `finite verbs in ${esc(TITLE[s])}`)}</div></div>`).join("");
+    const sl = {};
+    for (const [s, c] of Object.entries(ST.slots)) if (sel === "all" || s === sel) for (const [k, v] of Object.entries(c)) sl[k] = (sl[k] || 0) + v;
+    const st = sum(sl);
+    $("slotcap").textContent = sel === "all" ? "All eight texts" : TITLE[sel];
+    $("slots").innerHTML = `<span></span><span class="h">sg</span><span class="h">du</span><span class="h">pl</span>` + [["3", "3rd"], ["2", "2nd"], ["1", "1st"]].map(([p, name]) =>
+      `<span class="h" style="text-align:left">${name}</span>` + ["singular", "dual", "plural"].map(nm => { const v = sl[`${p}|${nm}`] || 0, a = Math.min(1, Math.sqrt(v / st / .6));
+        return `<div class="c" style="background:rgba(79,88,168,${(.08 + .85 * a).toFixed(2)});color:${a > .5 ? "#fff" : "var(--ink)"}" data-tip="${name} person ${nm}: ${fmt(v)} of ${fmt(st)} (${pct(100 * v / st)})">${pct(100 * v / st)}</div>`; }).join("")).join("");
+  }
+  const details = {};
+  const detail = code => details[code] || (details[code] = get(`/data/root/${code}.json`));
+  async function rootView(code) {
+    const d = BY[code], r = RT[code], box = $("rootview");
+    if (!r) { box.innerHTML = ""; return; }
+    let x; try { x = await detail(code); } catch (e) { box.innerHTML = ""; return; }
+    if (cur !== code) return;
+    const name = `<span style="font-family:var(--font-display)">${esc(deva(d.f))}</span> <i>${esc(d.f)}</i>`;
+    const tot = sum(r.t), fin = r.k.Fin || 0;
+    const texts = [...TX].filter(t => sum(x.lak[t.slug])).sort((a, b) => (r.t[b.slug] || 0) / b.n - (r.t[a.slug] || 0) / a.n);
+    const rows = texts.map(t => { const n = sum(x.lak[t.slug]);
+      return `<div class="lkrow${n < 20 ? " few" : ""}"><div class="lkhead"><b>${esc(t.title)}</b><span>${fmt(n)} finite forms of ${esc(d.f)}${n < 20 ? " · too few to read much into" : ""} · ${pct(100 * (r.t[t.slug] || 0) / t.n)} of its verbal forms</span></div>
+        <div class="lkbar">${lkBar(x.lak[t.slug], x.lf[t.slug], `finite forms of ${esc(d.f)}`)}</div>
+        <div class="lkthin"><span>all its verbs</span><div class="lkbar">${LKS.filter(([k]) => ST.lakara[t.slug][k]).map(([k, , , col]) => `<div style="width:${(100 * ST.lakara[t.slug][k] / sum(ST.lakara[t.slug])).toFixed(2)}%;background:${col}" data-tip="All verbs in ${esc(t.title)}: ${esc(LKN[k])} ${pct(100 * ST.lakara[t.slug][k] / sum(ST.lakara[t.slug]))}"></div>`).join("")}</div></div></div>`; }).join("");
+    // the attested paradigm, for the picked text or all of them
+    const cells = {};
+    for (const [s, by] of Object.entries(x.para)) if (sel === "all" || s === sel) for (const [cell, [n, fs]] of Object.entries(by)) {
+      const c = cells[cell] || (cells[cell] = { n: 0, f: {} }); c.n += n; for (const [f, k] of fs) c.f[f] = (c.f[f] || 0) + k; }
+    const mx = Math.max(1, ...Object.values(cells).map(c => c.n));
+    const P = [["3", "3rd"], ["2", "2nd"], ["1", "1st"]], N = [["singular", "sg"], ["dual", "du"], ["plural", "pl"]];
+    const grid = `<span></span>` + P.map(([, pn]) => N.map(([, nn]) => `<span class="h">${pn} ${nn}</span>`).join("")).join("") +
+      LKS.filter(([k]) => k !== "other").map(([k, lk, lab]) => `<span class="r">${esc(lab.split(" (")[0])}<br><i>${lk}</i></span>` + P.map(([p, pn]) => N.map(([nm]) => {
+        const c = cells[`${k}|${p}|${nm}`];
+        if (!c) return `<div class="c e" data-tip="${esc(lab.split(" (")[0])}, ${pn} person ${nm}: not in ${sel === "all" ? "the Library" : esc(TITLE[sel])}"></div>`;
+        const fs = Object.entries(c.f).sort((a, b) => b[1] - a[1]), a = Math.log(c.n + 1) / Math.log(mx + 1);
+        const shown = fs[0][0] + (k === "past" && fs[1] && fs[1][1] > c.n * .2 ? " · " + fs[1][0] : "");
+        return `<div class="c" style="background:rgba(79,88,168,${(.08 + .8 * a).toFixed(2)});color:${a > .55 ? "#fff" : "var(--ink)"}" data-tip="<b>${esc(lab.split(" (")[0])}, ${pn} person ${nm}</b>: ${fmt(c.n)}<br><i>${fs.slice(0, 4).map(([f, n]) => `${esc(f)} ${fmt(n)}`).join(", ")}</i>"><b>${esc(shown)}</b>${fmt(c.n)}</div>`;
+      }).join("")).join("")).join("");
+    const KS = [["Fin", "finite verbs", "#333f99"], ["Part", "participles", "#7a5200"], ["Conv", "absolutives", "#b07800"], ["Inf", "infinitives", "#2d7a57"], ["Gdv", "gerundives", "#8f4fa8"]];
+    const kt = sum(r.k);
+    const pmx = Math.max(1, ...x.pref.map(([, n]) => n));
+    const order = sel === "all" ? texts.map(t => t.slug) : [sel];
+    box.innerHTML = `<div class="rvhead"><span class="big">${esc(deva(d.f))}</span><div><div class="ia2">${esc(d.f)} · ${esc(d.up)} ${esc(d.artha)}</div>
+        <div class="note">Dhātupāṭha ${SHORT(code)} · ${esc(ST.gana[d.g])}${r.en ? " · " + esc(first(r.en)) : ""}</div></div>
+        <div class="stats" style="margin-left:auto"><div><b>${fmt(tot)}</b><span>verbal forms</span></div><div><b>${pct(100 * fin / tot)}</b><span>finite verbs</span></div></div></div>
+      <div><h2>${name} in each text</h2><p class="sub">Which lakāras the root takes in each text. The thin bar is that text's mix for all its verbs, so you can see where ${esc(d.f)} goes its own way.</p>
+        <div class="lk">${rows}</div></div>
+      <div class="twocol" style="margin-top:0">
+        <div class="box"><div class="eyebrow">The forms you will meet${sel === "all" ? "" : " in " + esc(TITLE[sel])}</div><div class="para">${grid}</div>
+          <p class="note">Each square is a slot of the conjugation (lakāra × person × number): its commonest form and how often it occurs, prefixed forms included. Empty squares never occur. Active and passive are counted together.</p></div>
+        <div class="rvside">
+          <div class="box"><div class="eyebrow">Kinds of form</div><div class="kbar">${KS.filter(([k]) => r.k[k]).map(([k, lab, col]) => `<div style="width:${(100 * r.k[k] / kt).toFixed(2)}%;background:${col}" data-tip="${lab}: ${fmt(r.k[k])} (${pct(100 * r.k[k] / kt)})"></div>`).join("")}</div>
+            <p class="note">${KS.filter(([k]) => r.k[k]).map(([k, lab]) => `${lab} ${pct(100 * r.k[k] / kt)}`).join(" · ")}</p></div>
+          <div class="box"><div class="eyebrow">With prefixes</div><div class="prefs">${x.pref.slice(0, 10).map(([p, n]) => `<span class="p">${p ? esc(p) + "-" + esc(d.f) : esc(d.f) + " alone"}</span><div class="bar"><i style="width:${(100 * n / pmx).toFixed(1)}%"></i></div><span class="v">${fmt(n)}</span>`).join("")}</div>
+            <p class="note">${pct(100 * (1 - (Object.fromEntries(x.pref)[""] || 0) / tot))} of its forms carry a prefix.</p></div>
+        </div>
+      </div>
+      <div class="box ex"><div class="eyebrow">Verses with ${name}</div>${order.filter(t => x.v[t]).map(t => `<div><b>${esc(TITLE[t])}</b>${x.v[t].slice(0, 12).map(id => `<a href="/#${t}-${id}">${id}</a>`).join("")}</div>`).join("")}</div>`;
+  }
 
   $("texts").innerHTML = [`<button class="pill" data-t="all">All ${TX.length} texts</button>`,
     ...[...TX].sort((a, b) => b.n - a.n).map(t => `<button class="pill" data-t="${t.slug}">${esc(t.title)}</button>`)].join("");
@@ -273,8 +411,8 @@ h2 { font-family: var(--font-display); font-weight: 400; font-size: var(--step-3
     $("mix").textContent = kt ? "Of these forms: " + Object.entries(D.kinds).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${KN[k]} ${Math.round(100 * v / kt)}%`).join(" · ") + "." : "";
     $("worksub").textContent = `${D.h} roots account for half of all verbal forms, and ${D.e} for 90%. Know these ${D.e} and you can name the root of nine verbs in ten.`;
     $("maxlab").textContent = `${fmt(D.ranked[0][1])} forms`;
-    drawCurve(); drawList();
-    showPanel(cur && D.c[cur] ? cur : D.ranked[1] ? D.ranked[1][0] : D.ranked[0][0]);
+    drawCurve(); drawList(); drawLakara();
+    showPanel(cur && RT[cur] ? cur : D.ranked[1] ? D.ranked[1][0] : D.ranked[0][0]);
   }
 
   const W = 560, H = 200;
@@ -384,15 +522,10 @@ h2 { font-family: var(--font-display); font-weight: 400; font-size: var(--step-3
       <div class="bars">${rows.map(x => `<span>${esc(x.t.title)}</span><div class="bar"><i style="width:${(100 * x.v / max).toFixed(1)}%"></i></div><span class="v">${pct(100 * x.v)}</span>`).join("")}</div>
       <div class="eyebrow">Commonest forms</div><p class="forms">${r.forms.map(([f, c]) => `${esc(f)} <span style="font-style:normal;color:var(--muted);font-family:var(--font-ui);font-size:.8rem">${fmt(c)}</span>`).join(", ")}</p>
       ${r.via.length > 1 ? `<p class="note">Counted from the corpus's ${r.via.map(v => `<i>${esc(v)}</i>`).join(", ")}</p>` : ""}
-      <div class="ex" id="ex"></div>` : ""}`;
-    if (!r) return;
-    try {
-      const ex = await get(`/data/root-verses/${code}.json`);
-      if (cur !== code) return;
-      const order = sel === "all" ? rows.map(x => x.t.slug) : [sel];
-      $("ex").innerHTML = `<div class="eyebrow">Verses</div>` + order.filter(t => ex[t]).map(t =>
-        `<div><b>${esc(TITLE[t])}</b>${ex[t].slice(0, 8).map(id => `<a href="/#${t}-${id}">${id}</a>`).join("")}</div>`).join("");
-    } catch (e) { /* no verse list */ }
+      <a href="#rootview" class="pill" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none" id="tofull">Lakāras, forms and verses ↓</a>` : ""}`;
+    if ($("tofull")) $("tofull").onclick = e => { e.preventDefault(); $("rootview").scrollIntoView({ behavior: "smooth", block: "start" }); };
+    if (ready) try { history.replaceState(null, "", "#" + hashFor(code)); } catch (e) {}
+    rootView(code);
   }
 
   // what each text leans on
@@ -407,7 +540,13 @@ h2 { font-family: var(--font-display); font-weight: 400; font-size: var(--step-3
   }).join("");
   $("cards").onclick = e => { const b = e.target.closest("[data-s]"); if (b) { showPanel(b.dataset.s); toMap(); } };
 
-  draw();
+  // a root named in the link (/roots#bhū or /roots#1.1) opens straight away
+  const want = decodeURIComponent((location.hash || "").slice(1)).trim();
+  if (want) { const m = want.match(/^(\d{1,2})\.(\d{1,4})$/), code = m ? `${m[1].padStart(2, "0")}.${m[2].padStart(4, "0")}` : null;
+    const hit = code && BY[code] ? BY[code] : DP.filter(d => d.f === want || deva(d.f) === want).sort((a, b) => sum((RT[b.code] || {}).t) - sum((RT[a.code] || {}).t))[0];
+    if (hit) cur = hit.code; }
+  draw(); ready = true;
+  if (want && cur) setTimeout(() => $("rootview").scrollIntoView({ block: "start" }), 300);
 })().catch(e => { document.querySelector("main").insertAdjacentHTML("beforeend", `<p class="note">The counts could not be loaded. Please reload the page.</p>`); console.error(e); });
 </script>
 </body>
