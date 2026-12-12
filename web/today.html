@@ -329,7 +329,7 @@ footer.foot { border-top: 1px solid var(--rule); padding: 18px 0 28px; font-size
   // ---- Share and caption ----
   // Instagram reads only the first five hashtags: a day's own tags (up to two) take the places of the last standard ones.
   const dayTags = (d.tags || []).slice(0, 2);
-  const tags = [...(cfg.tags || []).slice(0, Math.max(0, 5 - dayTags.length)), ...dayTags].join(' ');
+  const tags = [...new Set([...(cfg.tags || []).filter(t => !dayTags.includes(t)).slice(0, Math.max(0, 5 - dayTags.length)), ...dayTags])].slice(0, 5).join(' ');
   const heading = cfg.heading || 'Sanskrit Verses for Today';
   const caption = [`${heading} · ${ref}`, ...(d.hook ? [d.hook] : []), '', v.iast.join('\n'), '', tr, '',
     `Day ${n} of ${total} · ${cfg.series}`, `Today's verse: ${pageLink}`, `Word by word: ${wordLink}`, '', tags].join('\n');
