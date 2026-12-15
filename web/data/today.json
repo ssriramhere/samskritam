@@ -406,6 +406,105 @@
         "#Monsoon"
       ],
       "reel": "/reels/meghaduta-1.27.mp4"
+    },
+    "1.28": {
+      "hook": "Rested, the cloud moves on, sprinkling the jasmine buds along the forest rivers and lending a moment's shade to the flower-pickers' tired faces.",
+      "word": {
+        "dev": "यूथिका",
+        "iast": "yūthikā",
+        "say": "Yoo thi kaa",
+        "en": "a jasmine",
+        "note": "Small white flowers that open with the rains; the cloud's first drops wake their buds."
+      },
+      "tags": [
+        "#Jasmine",
+        "#Monsoon"
+      ]
+    },
+    "1.29": {
+      "hook": "Ujjayinī is off the cloud's road, says the yakṣa. Go anyway: miss the lightning-startled glances of its women and you have been cheated.",
+      "word": {
+        "dev": "उज्जयिनी",
+        "iast": "ujjayinī",
+        "say": "Ooj ja yi nee",
+        "en": "Ujjain",
+        "note": "By tradition Kālidāsa's own city, on the Śiprā; one of India's seven sacred cities."
+      },
+      "tags": [
+        "#Ujjain",
+        "#Travel"
+      ]
+    },
+    "1.30": {
+      "hook": "The river Nirvindhyā flirts with the cloud, a belt of crying birds at her waist, a whirlpool for a navel. A woman's first word of love, says Kālidāsa, is playfulness.",
+      "word": {
+        "dev": "विभ्रम",
+        "iast": "vibhrama",
+        "say": "Vib bhra ma",
+        "en": "playful coquetry",
+        "note": "From bhram, to wander or whirl: the glance that circles round before love is spoken."
+      },
+      "tags": [
+        "#Rivers",
+        "#Love"
+      ]
+    },
+    "1.31": {
+      "hook": "Past her, the Sindhu has thinned to a single braid, pale with fallen leaves. She is pining for you, says the yakṣa, and only your rain can end it.",
+      "word": {
+        "dev": "वेणी",
+        "iast": "veṇī",
+        "say": "Vay nee",
+        "en": "a braid",
+        "note": "A woman parted from her husband wore her hair in one plain braid; the thin stream is a river in separation."
+      },
+      "tags": [
+        "#Rivers",
+        "#Separation"
+      ],
+      "reel": "/reels/meghaduta-1.31.mp4"
+    },
+    "1.32": {
+      "hook": "Then Viśālā, the great city of Avanti: a shining piece of heaven, brought down to earth by souls whose merit had nearly run out.",
+      "word": {
+        "dev": "अवन्ति",
+        "iast": "avanti",
+        "say": "A vun ti",
+        "en": "the country around Ujjain",
+        "note": "Its village elders know every tale of King Udayana, who eloped with Avanti's princess Vāsavadattā."
+      },
+      "tags": [
+        "#Ujjain",
+        "#Heritage"
+      ]
+    },
+    "1.33": {
+      "hook": "At dawn the Śiprā breeze carries the cranes' calls and the scent of opening lotuses, and soothes tired lovers like a sweet-talking beloved.",
+      "word": {
+        "dev": "शिप्रा",
+        "iast": "śiprā",
+        "say": "Ship raa",
+        "en": "the Śiprā river",
+        "note": "Ujjain's river, where the Siṃhastha Kumbha Melā is held every twelve years."
+      },
+      "tags": [
+        "#Rivers",
+        "#Ujjain"
+      ]
+    },
+    "1.34": {
+      "hook": "Ujjayinī's markets heap up pearls, conches, emeralds and coral by the crore, so many that the oceans seem to have nothing left but water.",
+      "word": {
+        "dev": "मरकत",
+        "iast": "marakata",
+        "say": "Ma ra ka ta",
+        "en": "emerald",
+        "note": "Kālidāsa sees them dark as young grass, with rays shooting up like sprouts."
+      },
+      "tags": [
+        "#Gems",
+        "#Ujjain"
+      ]
     }
   },
   "heading": "Sanskrit Verses for Today",
