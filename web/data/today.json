@@ -601,6 +601,111 @@
         "#Hibiscus"
       ],
       "reel": "/reels/meghaduta-1.40.mp4"
+    },
+    "1.41": {
+      "hook": "Women slip through the pitch-dark royal road to their lovers at night: light the ground for them with your lightning, cloud, and keep your thunder quiet, for they are timid.",
+      "word": {
+        "dev": "सूचिभेद्य",
+        "iast": "sūcibhedya",
+        "say": "Soo chi bhay dya",
+        "en": "that a needle could pierce",
+        "note": "sūci, needle, and bhedya, to be pierced: a darkness so thick only a needle could get through it. Kālidāsa sets the cloud's gold-streak lightning against it."
+      },
+      "tags": [
+        "#Lightning",
+        "#Night"
+      ],
+      "reel": "/reels/meghaduta-1.41.mp4"
+    },
+    "1.42": {
+      "hook": "Spend the night on a rooftop where the doves sleep, your lightning-wife tired from her long play, and set off again at sunrise: those who take on a friend's errand never slow down.",
+      "word": {
+        "dev": "सुहृद्",
+        "iast": "suhṛd",
+        "say": "Su hrid",
+        "en": "a friend",
+        "note": "su, good, and hṛd, heart: one with a good heart towards you. Here suhṛdām, of friends, whose business the cloud has taken on."
+      },
+      "tags": [
+        "#Friendship",
+        "#Wisdom"
+      ],
+      "reel": "/reels/meghaduta-1.42.mp4"
+    },
+    "1.43": {
+      "hook": "At dawn, lovers must dry the tears of the women they wronged, and the Sun comes back to dry the lotus's tears of dew, so get out of his way quickly.",
+      "word": {
+        "dev": "खण्डिता",
+        "iast": "khaṇḍitā",
+        "say": "Khun di taa",
+        "en": "a woman wronged by her lover",
+        "note": "One of the classical heroines of Sanskrit poetry: the woman whose lover comes back at dawn from another. Here khaṇḍitānām, whose tears the lovers must dry."
+      },
+      "tags": [
+        "#Dawn",
+        "#Lotus"
+      ],
+      "reel": "/reels/meghaduta-1.43.mp4"
+    },
+    "1.44": {
+      "hook": "The Gambhīrā is clear as a calm mind; even your reflection will slip into her water, cloud, so don't let her glances go to waste: the flash of her leaping fish.",
+      "word": {
+        "dev": "शफर",
+        "iast": "śaphara",
+        "say": "Sha pha ra",
+        "en": "a small darting fish",
+        "note": "Here caṭula-śaphara-udvartana, the leaps of the restless śaphara: they flash white as night-lotuses and are the river's glances at the cloud."
+      },
+      "tags": [
+        "#Gambhira",
+        "#Rivers"
+      ],
+      "reel": "/reels/meghaduta-1.44.mp4"
+    },
+    "1.45": {
+      "hook": "The river's blue garment of water has slipped from her banks, held back only by the reeds; once you have drawn it away, friend, how will you ever leave?",
+      "word": {
+        "dev": "वसन",
+        "iast": "vasana",
+        "say": "Va sa na",
+        "en": "a garment",
+        "note": "From vas, to wear. Here salila-vasana, the river's garment of water, which the reeds hold as if by hand."
+      },
+      "tags": [
+        "#Gambhira",
+        "#Love"
+      ],
+      "reel": "/reels/meghaduta-1.45.mp4"
+    },
+    "1.46": {
+      "hook": "On your way to Devagiri a cool wind will follow you, sweet with the smell of earth after your rain, drunk in by elephants through their trunks, ripening the wild figs.",
+      "word": {
+        "dev": "उदुम्बर",
+        "iast": "udumbara",
+        "say": "Oo dum ba ra",
+        "en": "the cluster fig",
+        "note": "Ficus racemosa, a fig tree of India's forests. Here kānana-udumbarāṇām, the forest figs the cool wind ripens."
+      },
+      "tags": [
+        "#Devagiri",
+        "#Petrichor"
+      ],
+      "reel": "/reels/meghaduta-1.46.mp4"
+    },
+    "1.47": {
+      "hook": "At Devagiri lives Skanda, the radiance Śiva placed in the fire god's mouth: become a cloud of flowers, and shower him with blossoms wet from the heavenly Gaṅgā.",
+      "word": {
+        "dev": "स्कन्द",
+        "iast": "skanda",
+        "say": "Skun da",
+        "en": "Skanda, the god of war",
+        "note": "Also called Kārttikeya and Murugan. The verse says that radiance, brighter than the sun, was gathered to protect the armies of Indra."
+      },
+      "tags": [
+        "#Skanda",
+        "#Murugan"
+      ],
+      "reel": "/reels/meghaduta-1.47.mp4"
     }
   },
   "heading": "Sanskrit Verses for Today",
