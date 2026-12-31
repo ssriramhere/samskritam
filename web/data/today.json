@@ -706,6 +706,111 @@
         "#Murugan"
       ],
       "reel": "/reels/meghaduta-1.47.mp4"
+    },
+    "1.48": {
+      "hook": "Bhavānī tucks her son's fallen peacock feather, ringed with light, behind her ear beside a blue lotus petal; thunder among the hills, cloud, and set that peacock dancing.",
+      "word": {
+        "dev": "बर्ह",
+        "iast": "barha",
+        "say": "Bar ha",
+        "en": "a peacock's tail feather",
+        "note": "Here the feather of Skanda's peacock, ringed with circles of light, jyotir-lekhā-valayi, which Pārvatī wears on her ear out of love for her son."
+      },
+      "tags": [
+        "#Peacock",
+        "#Parvati"
+      ],
+      "reel": "/reels/meghaduta-1.48.mp4"
+    },
+    "1.49": {
+      "hook": "Bow low over a river that is really a king's fame, cloud: the glory of Rantideva, turned on earth into flowing water.",
+      "word": {
+        "dev": "कीर्ति",
+        "iast": "kīrti",
+        "say": "Keer ti",
+        "en": "fame",
+        "note": "Renown that outlives a person. Here the kīrti of King Rantideva, which Kālidāsa says took the body of a stream."
+      },
+      "tags": [
+        "#Rantideva",
+        "#Rivers"
+      ],
+      "reel": "/reels/meghaduta-1.49.mp4"
+    },
+    "1.50": {
+      "hook": "Seen from the sky, a broad river looks like a single string of pearls, and you, dark cloud stooping to drink from it, the great sapphire at its centre.",
+      "word": {
+        "dev": "इन्द्रनील",
+        "iast": "indranīla",
+        "say": "In dra nee la",
+        "en": "sapphire",
+        "note": "indra and nīla, blue: the blue gem. Here sthūla-madhya-indranīla, a large sapphire at the centre of the Earth's string of pearls."
+      },
+      "tags": [
+        "#Sapphire",
+        "#Pearls"
+      ],
+      "reel": "/reels/meghaduta-1.50.mp4"
+    },
+    "1.51": {
+      "hook": "In Daśapura the women lift their lashes to look up at you, cloud, their dark and bright glances lovelier than bees chasing a tossed kunda flower.",
+      "word": {
+        "dev": "पक्ष्मन्",
+        "iast": "pakṣman",
+        "say": "Puksh mun",
+        "en": "an eyelash",
+        "note": "Here pakṣma-utkṣepa, the lifting of the lashes, as the women of Daśapura turn their eyes up to the passing cloud."
+      },
+      "tags": [
+        "#Eyes",
+        "#Bees"
+      ],
+      "reel": "/reels/meghaduta-1.51.mp4"
+    },
+    "1.52": {
+      "hook": "Your shadow will cross Kurukṣetra, cloud, where Arjuna once rained hundreds of arrows on the faces of princes, as you rain on lotuses.",
+      "word": {
+        "dev": "गाण्डीव",
+        "iast": "gāṇḍīva",
+        "say": "Gaan dee va",
+        "en": "Arjuna's bow",
+        "note": "Here gāṇḍīva-dhanvā, he whose bow is the Gāṇḍīva: Arjuna, the archer of the Mahābhārata."
+      },
+      "tags": [
+        "#Kurukshetra",
+        "#Mahabharata"
+      ],
+      "reel": "/reels/meghaduta-1.52.mp4"
+    },
+    "1.53": {
+      "hook": "Balarāma gave up his favourite wine, the one that held Revatī's eyes, and drank the Sarasvatī's water instead; drink there too, cloud, and you will be pure within, dark only in colour.",
+      "word": {
+        "dev": "लाङ्गलिन्",
+        "iast": "lāṅgalin",
+        "say": "Laan ga lin",
+        "en": "the plough-bearer, Balarāma",
+        "note": "From lāṅgala, a plough. Balarāma carries a plough as his weapon; here he turns away from the battle out of love for his kinsmen."
+      },
+      "tags": [
+        "#Balarama",
+        "#Sarasvati"
+      ],
+      "reel": "/reels/meghaduta-1.53.mp4"
+    },
+    "1.54": {
+      "hook": "At Kanakhala the Gaṅgā comes down from the mountains, laughs with her foam at Gaurī's frown, and grabs Śiva by the hair, her wave-hands clinging to his moon.",
+      "word": {
+        "dev": "सोपान",
+        "iast": "sopāna",
+        "say": "So paa na",
+        "en": "a staircase",
+        "note": "Kālidāsa calls the Gaṅgā a flight of stairs to heaven for the sons of Sagara: sagara-tanaya-svarga-sopāna-paṅkti."
+      },
+      "tags": [
+        "#Ganga",
+        "#Shiva"
+      ],
+      "reel": "/reels/meghaduta-1.54.mp4"
     }
   },
   "heading": "Sanskrit Verses for Today",
