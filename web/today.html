@@ -206,11 +206,11 @@ footer.foot { border-top: 1px solid var(--rule); padding: 18px 0 28px; font-size
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const pref = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
   const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-  const getJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
+  const getJSON = (u, opt) => fetch(u, opt).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
 
   // Which verse is today's: day 1 is cfg.start in the reader's own calendar, and day N is the Nth verse of the
   // text in order. The run stops on the last verse until the next text is chosen in today.json.
-  const cfg = await getJSON('/data/today.json');
+  const cfg = await getJSON('/data/today.json', {cache: 'no-cache'});   // always check for newly added reels
   const idx = await getJSON(`/data/${cfg.text}/index.json`);
   const order = [];
   for (const c of idx.chapters) for (let i = 1; i <= c.n; i++) order.push({ch: c.id, label: c.label, n: i, id: `${c.id}.${i}`});
