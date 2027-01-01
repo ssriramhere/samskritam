@@ -601,6 +601,216 @@
         "#Hibiscus"
       ],
       "reel": "/reels/meghaduta-1.40.mp4"
+    },
+    "1.41": {
+      "hook": "Women slip through the pitch-dark royal road to their lovers at night: light the ground for them with your lightning, cloud, and keep your thunder quiet, for they are timid.",
+      "word": {
+        "dev": "सूचिभेद्य",
+        "iast": "sūcibhedya",
+        "say": "Soo chi bhay dya",
+        "en": "that a needle could pierce",
+        "note": "sūci, needle, and bhedya, to be pierced: a darkness so thick only a needle could get through it. Kālidāsa sets the cloud's gold-streak lightning against it."
+      },
+      "tags": [
+        "#Lightning",
+        "#Night"
+      ],
+      "reel": "/reels/meghaduta-1.41.mp4"
+    },
+    "1.42": {
+      "hook": "Spend the night on a rooftop where the doves sleep, your lightning-wife tired from her long play, and set off again at sunrise: those who take on a friend's errand never slow down.",
+      "word": {
+        "dev": "सुहृद्",
+        "iast": "suhṛd",
+        "say": "Su hrid",
+        "en": "a friend",
+        "note": "su, good, and hṛd, heart: one with a good heart towards you. Here suhṛdām, of friends, whose business the cloud has taken on."
+      },
+      "tags": [
+        "#Friendship",
+        "#Wisdom"
+      ],
+      "reel": "/reels/meghaduta-1.42.mp4"
+    },
+    "1.43": {
+      "hook": "At dawn, lovers must dry the tears of the women they wronged, and the Sun comes back to dry the lotus's tears of dew, so get out of his way quickly.",
+      "word": {
+        "dev": "खण्डिता",
+        "iast": "khaṇḍitā",
+        "say": "Khun di taa",
+        "en": "a woman wronged by her lover",
+        "note": "One of the classical heroines of Sanskrit poetry: the woman whose lover comes back at dawn from another. Here khaṇḍitānām, whose tears the lovers must dry."
+      },
+      "tags": [
+        "#Dawn",
+        "#Lotus"
+      ],
+      "reel": "/reels/meghaduta-1.43.mp4"
+    },
+    "1.44": {
+      "hook": "The Gambhīrā is clear as a calm mind; even your reflection will slip into her water, cloud, so don't let her glances go to waste: the flash of her leaping fish.",
+      "word": {
+        "dev": "शफर",
+        "iast": "śaphara",
+        "say": "Sha pha ra",
+        "en": "a small darting fish",
+        "note": "Here caṭula-śaphara-udvartana, the leaps of the restless śaphara: they flash white as night-lotuses and are the river's glances at the cloud."
+      },
+      "tags": [
+        "#Gambhira",
+        "#Rivers"
+      ],
+      "reel": "/reels/meghaduta-1.44.mp4"
+    },
+    "1.45": {
+      "hook": "The river's blue garment of water has slipped from her banks, held back only by the reeds; once you have drawn it away, friend, how will you ever leave?",
+      "word": {
+        "dev": "वसन",
+        "iast": "vasana",
+        "say": "Va sa na",
+        "en": "a garment",
+        "note": "From vas, to wear. Here salila-vasana, the river's garment of water, which the reeds hold as if by hand."
+      },
+      "tags": [
+        "#Gambhira",
+        "#Love"
+      ],
+      "reel": "/reels/meghaduta-1.45.mp4"
+    },
+    "1.46": {
+      "hook": "On your way to Devagiri a cool wind will follow you, sweet with the smell of earth after your rain, drunk in by elephants through their trunks, ripening the wild figs.",
+      "word": {
+        "dev": "उदुम्बर",
+        "iast": "udumbara",
+        "say": "Oo dum ba ra",
+        "en": "the cluster fig",
+        "note": "Ficus racemosa, a fig tree of India's forests. Here kānana-udumbarāṇām, the forest figs the cool wind ripens."
+      },
+      "tags": [
+        "#Devagiri",
+        "#Petrichor"
+      ],
+      "reel": "/reels/meghaduta-1.46.mp4"
+    },
+    "1.47": {
+      "hook": "At Devagiri lives Skanda, the radiance Śiva placed in the fire god's mouth: become a cloud of flowers, and shower him with blossoms wet from the heavenly Gaṅgā.",
+      "word": {
+        "dev": "स्कन्द",
+        "iast": "skanda",
+        "say": "Skun da",
+        "en": "Skanda, the god of war",
+        "note": "Also called Kārttikeya and Murugan. The verse says that radiance, brighter than the sun, was gathered to protect the armies of Indra."
+      },
+      "tags": [
+        "#Skanda",
+        "#Murugan"
+      ],
+      "reel": "/reels/meghaduta-1.47.mp4"
+    },
+    "1.48": {
+      "hook": "Bhavānī tucks her son's fallen peacock feather, ringed with light, behind her ear beside a blue lotus petal; thunder among the hills, cloud, and set that peacock dancing.",
+      "word": {
+        "dev": "बर्ह",
+        "iast": "barha",
+        "say": "Bar ha",
+        "en": "a peacock's tail feather",
+        "note": "Here the feather of Skanda's peacock, ringed with circles of light, jyotir-lekhā-valayi, which Pārvatī wears on her ear out of love for her son."
+      },
+      "tags": [
+        "#Peacock",
+        "#Parvati"
+      ],
+      "reel": "/reels/meghaduta-1.48.mp4"
+    },
+    "1.49": {
+      "hook": "Bow low over a river that is really a king's fame, cloud: the glory of Rantideva, turned on earth into flowing water.",
+      "word": {
+        "dev": "कीर्ति",
+        "iast": "kīrti",
+        "say": "Keer ti",
+        "en": "fame",
+        "note": "Renown that outlives a person. Here the kīrti of King Rantideva, which Kālidāsa says took the body of a stream."
+      },
+      "tags": [
+        "#Rantideva",
+        "#Rivers"
+      ],
+      "reel": "/reels/meghaduta-1.49.mp4"
+    },
+    "1.50": {
+      "hook": "Seen from the sky, a broad river looks like a single string of pearls, and you, dark cloud stooping to drink from it, the great sapphire at its centre.",
+      "word": {
+        "dev": "इन्द्रनील",
+        "iast": "indranīla",
+        "say": "In dra nee la",
+        "en": "sapphire",
+        "note": "indra and nīla, blue: the blue gem. Here sthūla-madhya-indranīla, a large sapphire at the centre of the Earth's string of pearls."
+      },
+      "tags": [
+        "#Sapphire",
+        "#Pearls"
+      ],
+      "reel": "/reels/meghaduta-1.50.mp4"
+    },
+    "1.51": {
+      "hook": "In Daśapura the women lift their lashes to look up at you, cloud, their dark and bright glances lovelier than bees chasing a tossed kunda flower.",
+      "word": {
+        "dev": "पक्ष्मन्",
+        "iast": "pakṣman",
+        "say": "Puksh mun",
+        "en": "an eyelash",
+        "note": "Here pakṣma-utkṣepa, the lifting of the lashes, as the women of Daśapura turn their eyes up to the passing cloud."
+      },
+      "tags": [
+        "#Eyes",
+        "#Bees"
+      ],
+      "reel": "/reels/meghaduta-1.51.mp4"
+    },
+    "1.52": {
+      "hook": "Your shadow will cross Kurukṣetra, cloud, where Arjuna once rained hundreds of arrows on the faces of princes, as you rain on lotuses.",
+      "word": {
+        "dev": "गाण्डीव",
+        "iast": "gāṇḍīva",
+        "say": "Gaan dee va",
+        "en": "Arjuna's bow",
+        "note": "Here gāṇḍīva-dhanvā, he whose bow is the Gāṇḍīva: Arjuna, the archer of the Mahābhārata."
+      },
+      "tags": [
+        "#Kurukshetra",
+        "#Mahabharata"
+      ],
+      "reel": "/reels/meghaduta-1.52.mp4"
+    },
+    "1.53": {
+      "hook": "Balarāma gave up his favourite wine, the one that held Revatī's eyes, and drank the Sarasvatī's water instead; drink there too, cloud, and you will be pure within, dark only in colour.",
+      "word": {
+        "dev": "लाङ्गलिन्",
+        "iast": "lāṅgalin",
+        "say": "Laan ga lin",
+        "en": "the plough-bearer, Balarāma",
+        "note": "From lāṅgala, a plough. Balarāma carries a plough as his weapon; here he turns away from the battle out of love for his kinsmen."
+      },
+      "tags": [
+        "#Balarama",
+        "#Sarasvati"
+      ],
+      "reel": "/reels/meghaduta-1.53.mp4"
+    },
+    "1.54": {
+      "hook": "At Kanakhala the Gaṅgā comes down from the mountains, laughs with her foam at Gaurī's frown, and grabs Śiva by the hair, her wave-hands clinging to his moon.",
+      "word": {
+        "dev": "सोपान",
+        "iast": "sopāna",
+        "say": "So paa na",
+        "en": "a staircase",
+        "note": "Kālidāsa calls the Gaṅgā a flight of stairs to heaven for the sons of Sagara: sagara-tanaya-svarga-sopāna-paṅkti."
+      },
+      "tags": [
+        "#Ganga",
+        "#Shiva"
+      ],
+      "reel": "/reels/meghaduta-1.54.mp4"
     }
   },
   "heading": "Sanskrit Verses for Today",
